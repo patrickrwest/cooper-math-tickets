@@ -542,34 +542,54 @@ function pickVoice() {
   for (const pref of VOICE_PREFS) { const v = vs.find(v => v.name === pref || v.name.startsWith(pref)); if (v) return v; }
   return vs.find(v => /enhanced|premium|natural/i.test(v.name)) || vs.find(v => v.lang === "en-US") || vs[0];
 }
-/* Bud's voice: the bridge serves bud's recording of a line (GET /say?t=…, 404 until bud records it,
-   which it does within ~15 minutes of the first miss). Anything not recorded, or no answer within
-   1.5 s, falls back to the iPad voice below. One shared <audio> so iOS keeps allowing playback. */
+/* Bud's voice. The bridge lists the lines bud has recorded (GET /say/index.json: sha1 of each normalized,
+   lowercased line), refreshed every few minutes. At the tap the app picks right away: bud's recording if the
+   line is listed, else the iPad voice. iOS blocks speech that doesn't start in the tap, so there is no waiting
+   on the network before speaking. An unlisted line is still requested (GET /say?t=…) so bud records it within
+   ~15 minutes. Without the list (bridge off, no Tailscale) everything uses the iPad voice. */
 let BUDVOICE = true; try { BUDVOICE = localStorage.getItem(KEY + "-budvoice") !== "0"; } catch (e) {}
 const sayAudio = new Audio(); sayAudio.preload = "auto";
-const sayMissing = new Set(); let sayToken = 0;
-/* iOS only lets speech start from a tap until the page has spoken once from a tap. The iPad-voice fallback
-   starts after the bridge answers, outside the tap, so speak a silent utterance on the first touch to unlock it. */
-let speechUnlocked = false, unlockAt = 0;
-function unlockSpeech() {
-  if (speechUnlocked || !("speechSynthesis" in window)) return; speechUnlocked = true; unlockAt = performance.now();
-  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+let sayHave = new Set(), sayToken = 0, sayIndexAt = 0;
+function sha1hex(str) {  // small synchronous SHA-1 over UTF-8 (crypto.subtle is async, too late for a tap)
+  const b = new TextEncoder().encode(str), n = ((b.length + 8) >> 6) + 1, w = new Uint32Array(n * 16);
+  for (let i = 0; i < b.length; i++) w[i >> 2] |= b[i] << (24 - (i % 4) * 8);
+  w[b.length >> 2] |= 0x80 << (24 - (b.length % 4) * 8); w[n * 16 - 1] = b.length * 8;
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0; const x = new Uint32Array(80);
+  for (let o = 0; o < w.length; o += 16) {
+    for (let i = 0; i < 80; i++) x[i] = i < 16 ? w[o + i] : ((v) => (v << 1) | (v >>> 31))(x[i - 3] ^ x[i - 8] ^ x[i - 14] ^ x[i - 16]);
+    let a = h0, bb = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      const f = i < 20 ? (bb & c) | (~bb & d) : i < 40 ? bb ^ c ^ d : i < 60 ? (bb & c) | (bb & d) | (c & d) : bb ^ c ^ d;
+      const k = i < 20 ? 0x5A827999 : i < 40 ? 0x6ED9EBA1 : i < 60 ? 0x8F1BBCDC : 0xCA62C1D6;
+      const t = (((a << 5) | (a >>> 27)) + f + e + k + x[i]) >>> 0; e = d; d = c; c = (bb << 30) | (bb >>> 2); bb = a; a = t;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + bb) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4].map(v => (v >>> 0).toString(16).padStart(8, "0")).join("");
 }
-["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlockSpeech, { capture: true, passive: true }));
-function stopSpeech() { sayToken++; try { sayAudio.pause(); } catch (e) {} if (performance.now() - unlockAt > 500) try { speechSynthesis.cancel(); } catch (e) {} }  // don't cancel the unlock in the same tap
+function sayNorm(text) { return String(text || "").replace(/\s+/g, " ").trim().slice(0, 300); }
+function loadSayIndex() {
+  if (!BUDVOICE || !BR.url || Date.now() - sayIndexAt < 4 * 60 * 1000) return; sayIndexAt = Date.now();
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+  fetch(BR.url.replace(/\/+$/, "") + "/say/index.json", { signal: ctl.signal }).then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && Array.isArray(j.have)) sayHave = new Set(j.have); }).catch(() => {});
+}
+loadSayIndex(); setInterval(loadSayIndex, 60 * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sayIndexAt = 0; loadSayIndex(); } });
+function stopSpeech() { sayToken++; try { sayAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 function speak(text) {
   if (S.muted) return;
   stopSpeech();
-  const t = String(text || "").replace(/\s+/g, " ").trim(); if (!t) return;
-  const key = t.toLowerCase();
-  if (!BUDVOICE || !BR.url || sayMissing.has(key)) return speakDevice(t);
-  const my = sayToken; let done = false;
-  const fallback = (miss) => { if (done || my !== sayToken) return; done = true; if (miss) sayMissing.add(key); try { sayAudio.pause(); } catch (e) {} speakDevice(t); };
-  const timer = setTimeout(() => fallback(false), 1500);
-  sayAudio.onplaying = () => { if (my === sayToken) { done = true; clearTimeout(timer); } };
-  sayAudio.onerror = () => { if (my !== sayToken || (sayAudio.error && sayAudio.error.code === 1)) return; clearTimeout(timer); fallback(true); };
-  sayAudio.src = BR.url.replace(/\/+$/, "") + "/say?t=" + encodeURIComponent(t);
-  const p = sayAudio.play(); if (p && p.catch) p.catch(() => { clearTimeout(timer); fallback(false); });
+  const t = sayNorm(text); if (!t) return;
+  if (!BUDVOICE || !BR.url) return speakDevice(t);
+  const url = BR.url.replace(/\/+$/, "") + "/say?t=" + encodeURIComponent(t);
+  if (!sayHave.has(sha1hex(t.toLowerCase()))) {  // not recorded (yet): iPad voice now, and ask bud to record it
+    speakDevice(t); fetch(url, { mode: "no-cors" }).catch(() => {}); return;
+  }
+  const my = sayToken;
+  sayAudio.onerror = () => { if (my === sayToken && !(sayAudio.error && sayAudio.error.code === 1)) speakDevice(t); };
+  sayAudio.src = url;
+  const p = sayAudio.play(); if (p && p.catch) p.catch(() => { if (my === sayToken) speakDevice(t); });
 }
 function speakDevice(text) {
   if (S.muted || !("speechSynthesis" in window)) return;
@@ -1439,7 +1459,7 @@ $("#setPin").onclick = () => { const p = $("#newPin").value.trim(); if (!/^\d{4,
 $("#voiceSel").onchange = () => { VOICE = $("#voiceSel").value; try { localStorage.setItem(KEY + "-voice", VOICE); } catch (e) {} fillVoices(); const was = S.muted; S.muted = false; speakDevice("Hi Cooper! This is my voice."); S.muted = was; };
 $("#voiceTry").onclick = () => { const was = S.muted; S.muted = false; speak("Hi Cooper! Let's do some math. Get 9 right to start a bonus!"); S.muted = was; };
 $("#budVoice").checked = BUDVOICE;
-$("#budVoice").onchange = (e) => { BUDVOICE = e.target.checked; try { localStorage.setItem(KEY + "-budvoice", BUDVOICE ? "1" : "0"); } catch (x) {} };
+$("#budVoice").onchange = (e) => { BUDVOICE = e.target.checked; try { localStorage.setItem(KEY + "-budvoice", BUDVOICE ? "1" : "0"); } catch (x) {} sayIndexAt = 0; loadSayIndex(); };
 $("#bUrl").value = BR.url || ""; $("#bKey").value = BR.key || "";
 $("#bSave").onclick = () => {
   BR = { url: $("#bUrl").value.trim(), key: $("#bKey").value.trim() };
