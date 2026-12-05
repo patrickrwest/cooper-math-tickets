@@ -146,7 +146,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .sticker b { font: 600 15px var(--display); }
 .sticker .cost { font: 700 14px var(--display); color: var(--ticket); }
 .sticker .grp { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
-.g-dc .badge { background: #2456a8; } .g-marvel .badge { background: #c62f2f; } .g-milo .badge { background: #e08a1e; } .g-mc .badge { background: #4c9a2a; }
+.g-dc .badge { background: #2456a8; } .g-odd .badge { background: #8e44ad; } .g-marvel .badge { background: #c62f2f; } .g-milo .badge { background: #e08a1e; } .g-mc .badge { background: #4c9a2a; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tabs button { font: 600 15px var(--body); border-radius: 999px; padding: 6px 14px; border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
@@ -221,7 +221,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <p id="picNote"></p>
     <div class="row">
       <input id="newName" class="wide" placeholder="New sticker name" aria-label="New sticker name">
-      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
+      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="odd">Oddballs</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
       <input id="newCost" type="number" min="1" value="3" aria-label="Cost in tickets">
       <button id="addSticker">Add sticker</button>
     </div>
@@ -253,19 +253,55 @@ const DEFAULT_STORE = [
   { id: "batman", name: "Batman", group: "dc", tier: 2, cost: 5 },
   { id: "superman", name: "Superman", group: "dc", tier: 2, cost: 5 },
   { id: "ww", name: "Wonder Woman", group: "dc", tier: 1, cost: 3 },
+  { id: "aquaman", name: "Aquaman", group: "dc", tier: 2, cost: 5 },
+  { id: "greenlantern", name: "Green Lantern", group: "dc", tier: 2, cost: 5 },
+  { id: "cyborg", name: "Cyborg", group: "dc", tier: 1, cost: 3 },
+  { id: "robin", name: "Robin", group: "dc", tier: 1, cost: 3 },
+  { id: "shazam", name: "Shazam", group: "dc", tier: 2, cost: 5 },
+  { id: "supergirl", name: "Supergirl", group: "dc", tier: 1, cost: 3 },
+  { id: "batmobile", name: "Batmobile", group: "dc", tier: 3, cost: 8 },
+  { id: "joker", name: "Joker", group: "dc", tier: 2, cost: 5 },
   { id: "ironman", name: "Iron Man", group: "marvel", tier: 3, cost: 8 },
   { id: "spidey", name: "Spider-Man", group: "marvel", tier: 2, cost: 5 },
   { id: "hulk", name: "Hulk", group: "marvel", tier: 1, cost: 3 },
   { id: "cap", name: "Captain America", group: "marvel", tier: 1, cost: 3 },
+  { id: "thor", name: "Thor", group: "marvel", tier: 2, cost: 5 },
+  { id: "blackpanther", name: "Black Panther", group: "marvel", tier: 2, cost: 5 },
+  { id: "captainmarvel", name: "Captain Marvel", group: "marvel", tier: 2, cost: 5 },
+  { id: "antman", name: "Ant-Man", group: "marvel", tier: 1, cost: 3 },
+  { id: "drstrange", name: "Doctor Strange", group: "marvel", tier: 2, cost: 5 },
+  { id: "groot", name: "Groot", group: "marvel", tier: 1, cost: 3 },
+  { id: "rocket", name: "Rocket", group: "marvel", tier: 1, cost: 3 },
+  { id: "thanos", name: "Thanos", group: "marvel", tier: 3, cost: 8 },
+  { id: "venom", name: "Venom", group: "marvel", tier: 2, cost: 5 },
+  { id: "wolverine", name: "Wolverine", group: "marvel", tier: 2, cost: 5 },
   { id: "milo1", name: "Milo", group: "milo", tier: 2, cost: 5 },
   { id: "milo2", name: "Milo friends", group: "milo", tier: 1, cost: 3 },
+  { id: "james", name: "James", group: "odd", tier: 2, cost: 5 },
+  { id: "max", name: "Max", group: "odd", tier: 2, cost: 5 },
+  { id: "echo", name: "Echo", group: "odd", tier: 2, cost: 5 },
+  { id: "toasty", name: "Toasty", group: "odd", tier: 1, cost: 3 },
+  { id: "oddballs", name: "Oddballs gang", group: "odd", tier: 3, cost: 8 },
   { id: "creeper", name: "Creeper", group: "mc", tier: 2, cost: 5 },
   { id: "steve", name: "Steve", group: "mc", tier: 1, cost: 3 },
   { id: "pick", name: "Diamond Pickaxe", group: "mc", tier: 1, cost: 3 },
   { id: "ender", name: "Enderman", group: "mc", tier: 2, cost: 5 },
+  { id: "sword", name: "Diamond Sword", group: "mc", tier: 2, cost: 5 },
+  { id: "zombie", name: "Zombie", group: "mc", tier: 1, cost: 3 },
+  { id: "skeleton", name: "Skeleton", group: "mc", tier: 1, cost: 3 },
+  { id: "enderdragon", name: "Ender Dragon", group: "mc", tier: 3, cost: 8 },
+  { id: "wolf", name: "Wolf", group: "mc", tier: 1, cost: 3 },
+  { id: "villager", name: "Villager", group: "mc", tier: 1, cost: 3 },
+  { id: "axolotl", name: "Axolotl", group: "mc", tier: 2, cost: 5 },
+  { id: "allay", name: "Allay", group: "mc", tier: 1, cost: 3 },
+  { id: "warden", name: "Warden", group: "mc", tier: 3, cost: 8 },
+  { id: "bee", name: "Bee", group: "mc", tier: 1, cost: 3 },
+  { id: "tnt", name: "TNT", group: "mc", tier: 2, cost: 5 },
+  { id: "portal", name: "Nether Portal", group: "mc", tier: 2, cost: 5 },
+  { id: "alex", name: "Alex", group: "mc", tier: 1, cost: 3 },
 ];
-const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "milo1": "🎬", "milo2": "🎈", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾"};
-const GROUPS = { dc: "DC", marvel: "Marvel", milo: "Milo", mc: "Minecraft" };
+const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "aquaman": "🔱", "greenlantern": "💚", "cyborg": "🦾", "robin": "🐦", "shazam": "🌩️", "supergirl": "✨", "batmobile": "🏎️", "joker": "🃏", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "thor": "🔨", "blackpanther": "🐆", "captainmarvel": "🌟", "antman": "🐜", "drstrange": "🔮", "groot": "🌳", "rocket": "🦝", "thanos": "🧤", "venom": "🖤", "wolverine": "🗡️", "milo1": "🎬", "milo2": "🎈", "james": "🟠", "max": "🐊", "echo": "👧", "toasty": "🍞", "oddballs": "🎉", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾", "sword": "⚔️", "zombie": "🧟", "skeleton": "💀", "enderdragon": "🐉", "wolf": "🐺", "villager": "🧑‍🌾", "axolotl": "🦎", "allay": "🧚", "warden": "🫀", "bee": "🐝", "tnt": "🧨", "portal": "🌀", "alex": "🟧"};
+const GROUPS = { dc: "DC", marvel: "Marvel", odd: "Oddballs", milo: "Milo", mc: "Minecraft" };
 
 /* ---- Chess lessons (first-grade level, one tap each) ---- */
 const FILES = "abcdefgh";
@@ -304,7 +340,7 @@ const LESSONS = [
 const KEY = "cooper-tickets-v2";
 function fresh() { return { view: "home", bank: 0, earned: 0, session: 0, games: 0, gamesLeft: 0, lessonsDone: 0, lastProbe: null, left: 0, speed: 1, muted: false, store: DEFAULT_STORE.map(s => ({ ...s })), owned: [], tttStats: { w: 0, t: 0, l: 0, level: 1 }, bonusSecs: 0, sessRights: [], pin: RULES.defaultPin, top: [], sessWrong: [], missCounts: {}, superReady: false, superDone: 0, videoPass: false }; }
 let S = fresh();
-try { const raw = localStorage.getItem(KEY); if (raw) { const saved = JSON.parse(raw); S = { ...fresh(), ...saved, view: "home", speed: 1, left: saved.left || 0 }; if (!Array.isArray(S.store) || !S.store.length) S.store = DEFAULT_STORE.map(s => ({ ...s })); if (!S.tttStats) S.tttStats = { w: 0, t: 0, l: 0, level: 1 }; if (!Array.isArray(S.sessRights)) S.sessRights = []; if (!S.pin) S.pin = RULES.defaultPin; } } catch (e) {}
+try { const raw = localStorage.getItem(KEY); if (raw) { const saved = JSON.parse(raw); S = { ...fresh(), ...saved, view: "home", speed: 1, left: saved.left || 0 }; if (!Array.isArray(S.store) || !S.store.length) S.store = DEFAULT_STORE.map(s => ({ ...s })); else { const have = new Set(S.store.map(s => s.id)); DEFAULT_STORE.forEach(s => { if (!have.has(s.id) && !(S.removed || []).includes(s.id)) S.store.push({ ...s }); }); } if (!S.tttStats) S.tttStats = { w: 0, t: 0, l: 0, level: 1 }; if (!Array.isArray(S.sessRights)) S.sessRights = []; if (!S.pin) S.pin = RULES.defaultPin; } } catch (e) {}
 const bonusMin = () => Math.round(S.bonusSecs / 60 * 10) / 10;
 let PICS = {}; // sticker pictures live in their own key so a bad photo can't wipe the scores
 try { PICS = JSON.parse(localStorage.getItem(KEY + "-pics") || "{}") || {}; } catch (e) {}
@@ -822,7 +858,7 @@ function parentPanel() {
   $("#priceTable").innerHTML = S.store.map((s, i) => '<tr><td>' + (PICS[s.id] ? '<img class="thumb" src="' + PICS[s.id] + '" alt=""> ' : (ICONS[s.id] || "") + " ") + esc(s.name) + ' <small>(' + GROUPS[s.group] + ')</small></td><td><input type="number" min="1" value="' + s.cost + '" data-cost="' + i + '" aria-label="Cost for ' + esc(s.name) + '"> <button data-pic="' + s.id + '">' + (PICS[s.id] ? "Change picture" : "Add picture") + '</button> <button data-del="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button></td></tr>').join("");
   document.querySelectorAll("#priceTable [data-pic]").forEach(b => b.onclick = () => { $("#picFor").value = b.dataset.pic; $("#picFile").click(); });
   document.querySelectorAll("#priceTable [data-cost]").forEach(inp => inp.onchange = () => { const s = S.store[Number(inp.dataset.cost)]; s.cost = Math.max(1, Number(inp.value) || 1); s.tier = s.cost >= 8 ? 3 : s.cost >= 5 ? 2 : 1; save(); if (S.view === "store") renderStore(); });
-  document.querySelectorAll("#priceTable [data-del]").forEach(b => b.onclick = () => { S.store.splice(Number(b.dataset.del), 1); save(); if (S.view === "store") renderStore(); });
+  document.querySelectorAll("#priceTable [data-del]").forEach(b => b.onclick = () => { const gone = S.store.splice(Number(b.dataset.del), 1)[0]; S.removed = (S.removed || []).concat(gone ? [gone.id] : []); save(); if (S.view === "store") renderStore(); });
 }
 $("#addSticker").onclick = () => {
   const name = $("#newName").value.trim(); if (!name) return;

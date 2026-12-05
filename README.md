@@ -18,7 +18,7 @@ The home screen shows the ticket bank and a scoreboard: tic-tac-toe wins/ties/lo
 
 ## Sticker store
 
-Stickers cost 3, 5 or 8 tickets. Buying one deducts the tickets and tells Cooper to ask a parent for the real sticker; the parent panel lists what he's owed with a **Given** button. The app shows a letter badge per sticker until a parent adds a photo of the real sticker (the app does not draw any characters).
+Fifty stickers across DC, Marvel, Oddballs, Milo and Minecraft, costing 3, 5 or 8 tickets. Buying one deducts the tickets and tells Cooper to ask a parent for the real sticker; the parent panel lists what he's owed with a **Given** button. The app shows a letter badge per sticker until a parent adds a photo of the real sticker (the app does not draw any characters).
 
 ## Parent panel (PIN-locked)
 
