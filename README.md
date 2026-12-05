@@ -2,7 +2,7 @@
 
 # Cooper's Math Tickets
 
-A single-page web app for a first grader. Math practice earns tickets; tickets buy video time and stickers. Built for an iPad, runs anywhere with a browser, no server and no build step.
+A single-page web app for a first grader. Math practice unlocks video time and earns tickets for stickers. Built for an iPad, runs anywhere with a browser, no server and no build step.
 
 ## How a session works
 
@@ -10,7 +10,7 @@ A single-page web app for a first grader. Math practice earns tickets; tickets b
 1. **Super Bonus (Correct Your Errors)** — after probe 3, an untimed round made of the problems he got wrong this session, padded from his most-missed problems (then random ones) to at least 8. Getting 8 right pays **3 tickets**. He can skip it.
 2. **Tic-tac-toe** — one game for each ticket earned that session. Cooper is X. The computer starts at level 1 (easy to beat) and climbs one level per win, drops one per loss, across 10 levels. Levels 1–5 stay easy; it only plays like a grown-up at 9–10.
 3. **Chess before each probe** — every math probe starts with a short chess block: one progressing lesson (ten in order: the board, king, rook, bishop, queen, knight, pawn, find the king, find the queen, capture; then they repeat; pays **2 tickets**) followed by two quick movement drills. A drill shows one white piece with its legal squares highlighted, about half the time with a black piece to capture, and the voice says the move ("Queen takes pawn on e5") for Cooper to repeat out loud before tapping. A **Hints** button toggles the highlights so he can wean off them. The board uses chess.com's colours with coordinates outside the board.
-4. **Spend** — watch videos (3 tickets = 30 minutes plus any bonus), visit the sticker store, or save. Every video block also requires a fresh round of 3 passed probes since the last block, so banked tickets alone can't buy back-to-back video time.
+4. **Spend** — videos don't cost tickets: a passed round of 3 probes unlocks one 30-minute block (plus any bonus). Tickets are sticker money only. Every video block requires a fresh round of 3 passed probes.
 
 **Bonus minutes.** In probe 1, every correct answer past 8 earns 30 seconds. In probes 2 and 3, matching or beating the previous probe's count doubles the session's bonus (a worse probe keeps it). Capped at 15 minutes, so videos top out at 45; any bonus that doesn't fit stays banked rather than being lost. Bonus is banked until the next video purchase, or traded 3 minutes at a time for an extra tic-tac-toe game.
 
