@@ -20,6 +20,10 @@ The home screen shows the ticket bank and a scoreboard: tic-tac-toe wins/ties/lo
 
 Fifty stickers across DC, Marvel, Oddballs, Milo and Minecraft, costing 3, 5 or 8 tickets. Buying one deducts the tickets and tells Cooper to ask a parent for the real sticker; the parent panel lists what he's owed with a **Given** button. The app shows a letter badge per sticker until a parent adds a photo of the real sticker (the app does not draw any characters).
 
+## Fun Zone
+
+A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them (a tap spins the sticker and says its name). If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.
+
 ## Parent panel (PIN-locked)
 
 Tap the small **Parent** link under the booth and enter the PIN (default `2468`; change it in the panel). From there you can jump to any screen, add or remove bank tickets, change any sticker's price, add or remove stickers, add sticker pictures, mute the voice, fast-forward timers for testing, and reset everything.

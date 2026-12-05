@@ -146,7 +146,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .sticker b { font: 600 15px var(--display); }
 .sticker .cost { font: 700 14px var(--display); color: var(--ticket); }
 .sticker .grp { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
-.g-dc .badge { background: #2456a8; } .g-odd .badge { background: #8e44ad; } .g-marvel .badge { background: #c62f2f; } .g-milo .badge { background: #e08a1e; } .g-mc .badge { background: #4c9a2a; }
+.g-dc .badge, .zone .sp.g-dc { background: #2456a8; } .g-odd .badge, .zone .sp.g-odd { background: #8e44ad; } .g-chess .badge, .zone .sp.g-chess { background: #5d4037; font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif; } .g-marvel .badge, .zone .sp.g-marvel { background: #c62f2f; } .g-milo .badge, .zone .sp.g-milo { background: #e08a1e; } .g-mc .badge, .zone .sp.g-mc { background: #4c9a2a; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tabs button { font: 600 15px var(--body); border-radius: 999px; padding: 6px 14px; border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
@@ -169,6 +169,20 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .pinbox { background: var(--card); border-radius: 24px; padding: 24px 20px; display: grid; gap: 16px; justify-items: center; width: min(100%, 360px); }
 .pindots { font: 700 28px var(--display); letter-spacing: .3em; color: var(--ink); min-height: 1.4em; }
 .pinbox .big { min-width: 0; width: 100%; }
+/* Fun Zone: a floaty playground for the stickers Cooper owns. */
+.zone { position: relative; width: 100%; height: min(68vh, 620px); border-radius: 22px; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--sky) 25%, var(--paper)), var(--paper) 60%), var(--paper); border: 2px solid var(--line); }
+.zone .sp { position: absolute; left: 0; top: 0; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font: 700 38px/1 var(--display); color: #fff; cursor: grab; will-change: transform;
+  box-shadow: 0 6px 14px rgba(0,0,0,.2); border: 3px solid #fff; }
+.zone .sp.g-chess { font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif; }
+.zone .sp img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; pointer-events: none; }
+.zone .sp .nm { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; font: 600 11px var(--body); color: var(--ink); background: var(--card); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.zone .sp.guest { opacity: .75; }
+.zone .sp.spin { animation: spin .6s ease-out; }
+@keyframes spin { to { transform: var(--tf) rotate(360deg) scale(1.15); } }
+.zone .puff { position: absolute; font-size: 26px; pointer-events: none; animation: puff .7s ease-out forwards; }
+@keyframes puff { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.4); } }
+.zone .hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 600 13px var(--body); color: var(--ink-soft); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 4px 12px; border-radius: 999px; pointer-events: none; }
 .topline { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; flex-wrap: wrap; }
 .topline button { font: 600 15px var(--body); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--ink); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .timerbar i { transition: none; } }
@@ -200,6 +214,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
       <button data-go="chess">Chess</button>
       <button data-go="spend">Spend</button>
       <button data-go="store">Sticker store</button>
+      <button data-go="fun">Fun Zone</button>
       <button data-go="watching">Watching</button>
       <button data-go="timeup">Time's up</button>
     </div>
@@ -221,7 +236,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <p id="picNote"></p>
     <div class="row">
       <input id="newName" class="wide" placeholder="New sticker name" aria-label="New sticker name">
-      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="odd">Oddballs</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
+      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="odd">Oddballs</option><option value="chess">Chess</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
       <input id="newCost" type="number" min="1" value="3" aria-label="Cost in tickets">
       <button id="addSticker">Add sticker</button>
     </div>
@@ -299,9 +314,16 @@ const DEFAULT_STORE = [
   { id: "tnt", name: "TNT", group: "mc", tier: 2, cost: 5 },
   { id: "portal", name: "Nether Portal", group: "mc", tier: 2, cost: 5 },
   { id: "alex", name: "Alex", group: "mc", tier: 1, cost: 3 },
+  { id: "cking", name: "King", group: "chess", tier: 2, cost: 5 },
+  { id: "cqueen", name: "Queen", group: "chess", tier: 2, cost: 5 },
+  { id: "crook", name: "Rook", group: "chess", tier: 1, cost: 3 },
+  { id: "cbishop", name: "Bishop", group: "chess", tier: 1, cost: 3 },
+  { id: "cknight", name: "Knight", group: "chess", tier: 2, cost: 5 },
+  { id: "cpawn", name: "Pawn", group: "chess", tier: 1, cost: 3 },
+  { id: "cboard", name: "Whole chess set", group: "chess", tier: 3, cost: 8 },
 ];
-const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "aquaman": "🔱", "greenlantern": "💚", "cyborg": "🦾", "robin": "🐦", "shazam": "🌩️", "supergirl": "✨", "batmobile": "🏎️", "joker": "🃏", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "thor": "🔨", "blackpanther": "🐆", "captainmarvel": "🌟", "antman": "🐜", "drstrange": "🔮", "groot": "🌳", "rocket": "🦝", "thanos": "🧤", "venom": "🖤", "wolverine": "🗡️", "milo1": "🎬", "milo2": "🎈", "james": "🟠", "max": "🐊", "echo": "👧", "toasty": "🍞", "oddballs": "🎉", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾", "sword": "⚔️", "zombie": "🧟", "skeleton": "💀", "enderdragon": "🐉", "wolf": "🐺", "villager": "🧑‍🌾", "axolotl": "🦎", "allay": "🧚", "warden": "🫀", "bee": "🐝", "tnt": "🧨", "portal": "🌀", "alex": "🟧"};
-const GROUPS = { dc: "DC", marvel: "Marvel", odd: "Oddballs", milo: "Milo", mc: "Minecraft" };
+const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "aquaman": "🔱", "greenlantern": "💚", "cyborg": "🦾", "robin": "🐦", "shazam": "🌩️", "supergirl": "✨", "batmobile": "🏎️", "joker": "🃏", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "thor": "🔨", "blackpanther": "🐆", "captainmarvel": "🌟", "antman": "🐜", "drstrange": "🔮", "groot": "🌳", "rocket": "🦝", "thanos": "🧤", "venom": "🖤", "wolverine": "🗡️", "milo1": "🎬", "milo2": "🎈", "james": "🟠", "max": "🐊", "echo": "👧", "toasty": "🍞", "oddballs": "🎉", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾", "sword": "⚔️", "zombie": "🧟", "skeleton": "💀", "enderdragon": "🐉", "wolf": "🐺", "villager": "🧑‍🌾", "axolotl": "🦎", "allay": "🧚", "warden": "🫀", "bee": "🐝", "tnt": "🧨", "portal": "🌀", "alex": "🟧", "cking": "♚", "cqueen": "♛", "crook": "♜", "cbishop": "♝", "cknight": "♞", "cpawn": "♟", "cboard": "🏁"};
+const GROUPS = { dc: "DC", marvel: "Marvel", odd: "Oddballs", milo: "Milo", mc: "Minecraft", chess: "Chess" };
 
 /* ---- Chess lessons (first-grade level, one tap each) ---- */
 const FILES = "abcdefgh";
@@ -429,7 +451,7 @@ function newProblem() {
 }
 function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
 function go(view) {
-  stopTick(); S.view = view;
+  stopTick(); stopFun(); S.view = view;
   document.querySelectorAll("#jump button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === view)));
   if (view === "probe") { if (S.chessFor !== S.session || (S.chessStep || 0) < 3) return startChess(); return startProbe(); }
   if (view === "super") return startSuper();
@@ -446,7 +468,8 @@ function render() {
     scr.innerHTML = '<h1>Hi Cooper!</h1>' + bankHTML() + ticketsHTML(S.session) +
       '<p class="sub">' + (S.videoPass ? '✅ Videos are unlocked. ' : '🔒 Do 3 math probes to unlock videos. ') + 'Get ' + RULES.passPct + '% right to earn a ticket. Tickets are for stickers. Math unlocks videos.</p>' +
       '<div class="choices"><button class="big" id="start">' + ((S.chessFor === S.session && (S.chessStep || 0) >= 3) ? "Start math probe " : "Chess, then math probe ") + (Math.min(S.session, RULES.probesNeeded - 1) + 1) + '</button>' +
-      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '</div>' + scoresHTML();
+      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '<button class="big quiet" id="funNow">🎈 Fun Zone</button></div>' + scoresHTML();
+    $("#funNow").onclick = () => go("fun");
     $("#start").onclick = () => go("probe");
     const sp = $("#spendNow"); if (sp) sp.onclick = () => go("spend");
   } else if (v === "result") {
@@ -481,6 +504,7 @@ function render() {
       (S.videoPass ? "" : '<button class="big" id="doMath">Start math probes</button>') +
       (S.bonusSecs >= RULES.tttTradeSecs ? '<button class="big alt" id="tradeTtt">Trade ' + fmtMin(RULES.tttTradeSecs) + ' bonus for a tic-tac-toe game</button>' : "") +
       '<button class="big" id="shop">Sticker store</button>' +
+      '<button class="big quiet" id="funBtn">🎈 Fun Zone</button>' +
       '<button class="big quiet" id="keep">Not now</button></div>' +
       (!S.videoPass ? '<p class="note">Every video block needs a fresh round of 3 math probes. Your tickets are safe in the bank.</p>'
         : '<p class="note">Videos don\'t cost tickets. Your tickets are all for stickers!</p>');
@@ -493,6 +517,7 @@ function render() {
     const dm = $("#doMath"); if (dm) dm.onclick = () => { S.session = 0; go("probe"); };
     const tr = $("#tradeTtt"); if (tr) tr.onclick = () => { if (S.bonusSecs < RULES.tttTradeSecs) return; S.bonusSecs -= RULES.tttTradeSecs; S.gamesLeft = 1; save(); go("ttt"); };
     $("#shop").onclick = () => go("store");
+    $("#funBtn").onclick = () => go("fun");
     $("#keep").onclick = () => { S.session = 0; go("home"); };
   } else if (v === "earned") {
     scr.innerHTML = '<div class="stamp">Videos unlocked</div><div class="clock">' + fmt(S.left) + '</div>' +
@@ -517,7 +542,62 @@ function render() {
       '<button class="big" id="start">Start math probe 1</button>';
     $("#start").onclick = () => { S.session = 0; go("probe"); };
   } else if (v === "store") renderStore();
+  else if (v === "fun") renderFun();
 }
+
+/* ---- Fun Zone ---- */
+let fun = null;
+function renderFun() {
+  stopFun();
+  const owned = [], seen = new Set();
+  (S.owned || []).forEach(o => { if (!seen.has(o.id)) { seen.add(o.id); const s = S.store.find(x => x.id === o.id); if (s) owned.push(s); } });
+  const guests = []; if (owned.length < 4) { const pool = S.store.filter(s => !seen.has(s.id)); while (guests.length < 4 - owned.length && pool.length) guests.push(pool.splice(rnd(pool.length), 1)[0]); }
+  scr.innerHTML = '<div class="topline"><button id="back">← Back</button><h2>Fun Zone</h2><button id="shake">🌪 Shake!</button></div>' +
+    '<div class="zone" id="zone" aria-label="Sticker playground"><div class="hint">Drag, fling and tap your stickers. ' + (guests.length ? "Faded ones are visiting: buy stickers to keep them!" : "") + '</div></div>';
+  $("#back").onclick = () => { stopFun(); go("home"); };
+  const zone = $("#zone"), W = () => zone.clientWidth, H = () => zone.clientHeight;
+  fun = { sprites: [], raf: 0, lastSay: 0 };
+  [...owned.map(s => ({ s, guest: false })), ...guests.map(s => ({ s, guest: true }))].forEach(({ s, guest }, i) => {
+    const el = document.createElement("div"); el.className = "sp g-" + s.group + (guest ? " guest" : "");
+    el.innerHTML = (PICS[s.id] ? '<img src="' + PICS[s.id] + '" alt="">' : (ICONS[s.id] || esc(s.name[0]))) + '<span class="nm">' + esc(s.name) + '</span>';
+    zone.appendChild(el);
+    const sp = { el, s, x: 40 + Math.random() * Math.max(1, W() - 120), y: 40 + Math.random() * Math.max(1, H() - 140), vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3, r: 38, drag: null };
+    fun.sprites.push(sp);
+    el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); sp.drag = { dx: e.clientX - sp.x, dy: e.clientY - sp.y, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: 0 }; sp.vx = sp.vy = 0; el.style.cursor = "grabbing"; });
+    el.addEventListener("pointermove", e => { if (!sp.drag) return; const d = sp.drag, now = performance.now(), dt = Math.max(1, now - d.t); sp.vx = (e.clientX - d.lx) / dt * 16; sp.vy = (e.clientY - d.ly) / dt * 16; d.moved += Math.hypot(e.clientX - d.lx, e.clientY - d.ly); d.lx = e.clientX; d.ly = e.clientY; d.t = now; sp.x = e.clientX - d.dx; sp.y = e.clientY - d.dy; });
+    const up = e => { if (!sp.drag) return; const tap = sp.drag.moved < 8; sp.drag = null; el.style.cursor = "grab"; if (tap) poke(sp); };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  });
+  $("#shake").onclick = () => { fun.sprites.forEach(sp => { sp.vx = (Math.random() - .5) * 24; sp.vy = (Math.random() - .5) * 24; }); puff(W() / 2, H() / 2, "🌪"); };
+  const step = () => {
+    const w = W(), h = H(), ss = fun.sprites;
+    ss.forEach(sp => {
+      if (!sp.drag) { sp.x += sp.vx; sp.y += sp.vy; sp.vx *= .992; sp.vy *= .992; if (Math.hypot(sp.vx, sp.vy) < .25) { sp.vx += (Math.random() - .5) * .4; sp.vy += (Math.random() - .5) * .4; } }
+      if (sp.x < 0) { sp.x = 0; sp.vx = Math.abs(sp.vx) * .9; } if (sp.x > w - 76) { sp.x = w - 76; sp.vx = -Math.abs(sp.vx) * .9; }
+      if (sp.y < 0) { sp.y = 0; sp.vy = Math.abs(sp.vy) * .9; } if (sp.y > h - 76) { sp.y = h - 76; sp.vy = -Math.abs(sp.vy) * .9; }
+    });
+    for (let i = 0; i < ss.length; i++) for (let j = i + 1; j < ss.length; j++) {
+      const a = ss[i], b = ss[j], dx = (b.x - a.x), dy = (b.y - a.y), d = Math.hypot(dx, dy) || 1, min = a.r + b.r;
+      if (d < min) {
+        const nx = dx / d, ny = dy / d, push = (min - d) / 2;
+        if (!a.drag) { a.x -= nx * push; a.y -= ny * push; } if (!b.drag) { b.x += nx * push; b.y += ny * push; }
+        const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (rel > 0) { if (!a.drag) { a.vx -= rel * nx; a.vy -= rel * ny; } if (!b.drag) { b.vx += rel * nx; b.vy += rel * ny; }
+          if (rel > 3 && performance.now() - (fun.lastPuff || 0) > 250) { fun.lastPuff = performance.now(); puff(a.x + 38 + nx * 38, a.y + 38 + ny * 38, ["💥", "✨", "👋", "😂", "⭐"][rnd(5)]); } }
+      }
+    }
+    ss.forEach(sp => { sp.el.style.setProperty("--tf", "translate(" + sp.x + "px," + sp.y + "px)"); sp.el.style.transform = "translate(" + sp.x + "px," + sp.y + "px)"; });
+    fun.raf = requestAnimationFrame(step);
+  };
+  fun.raf = requestAnimationFrame(step);
+}
+function puff(x, y, ch) { const z = $("#zone"); if (!z) return; const d = document.createElement("div"); d.className = "puff"; d.textContent = ch; d.style.left = x + "px"; d.style.top = y + "px"; z.appendChild(d); setTimeout(() => d.remove(), 700); }
+function poke(sp) {
+  sp.el.classList.remove("spin"); void sp.el.offsetWidth; sp.el.classList.add("spin");
+  sp.vy -= 6; puff(sp.x + 38, sp.y, ["💫", "🎉", "❤️", "😄"][rnd(4)]);
+  if (performance.now() - fun.lastSay > 1500) { fun.lastSay = performance.now(); speak(sp.s.name + "!"); }
+}
+function stopFun() { if (fun && fun.raf) cancelAnimationFrame(fun.raf); fun = null; }
 function runClock() {
   // Wall-clock based so time keeps counting while the YouTube app is in front.
   if (!S.endAt) S.endAt = Date.now() + S.left * 1000;
@@ -827,8 +907,9 @@ function renderStore() {
     '<p class="sub">Little stickers cost 3. Bigger stickers cost more. Save up for the big ones!</p>' +
     '<div class="tabs" id="tabs"><button data-t="all">All</button>' + Object.entries(GROUPS).map(([k, n]) => '<button data-t="' + k + '">' + n + '</button>').join("") + '</div>' +
     '<div class="shelf" id="shelf"></div>' +
-    (S.owned.length ? '<h2>My stickers</h2><div class="mine">' + S.owned.map(o => '<span class="' + (o.given ? "" : "pending") + '">' + esc(o.name) + (o.given ? "" : " · ask Dad") + '</span>').join("") + '</div>' : "");
+    (S.owned.length ? '<button class="big quiet" id="toFun">🎈 Play with my stickers</button><h2>My stickers</h2><div class="mine">' + S.owned.map(o => '<span class="' + (o.given ? "" : "pending") + '">' + esc(o.name) + (o.given ? "" : " · ask Dad") + '</span>').join("") + '</div>' : "");
   $("#back").onclick = () => go("spend");
+  const tf = $("#toFun"); if (tf) tf.onclick = () => go("fun");
   document.querySelectorAll("#tabs button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.t === tab)); b.onclick = () => { tab = b.dataset.t; renderStore(); }; });
   const shelf = $("#shelf");
   items.forEach(s => {
