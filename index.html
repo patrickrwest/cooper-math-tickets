@@ -253,6 +253,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <h4>Parent PIN</h4>
     <div class="row"><input id="newPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="New PIN" aria-label="New PIN"><button id="setPin">Change PIN</button><span id="pinNote"></span></div>
     <h4>Voice</h4>
+    <div class="row"><label><input type="checkbox" id="budVoice"> Use bud's voice (needs the bridge and Tailscale; lines bud hasn't recorded yet use the iPad voice below)</label></div>
     <div class="row"><select id="voiceSel" aria-label="Voice"></select><button id="voiceTry">▶ Try</button><span id="voiceNote"></span></div>
     <p>Voices marked ★ are the natural-sounding ones. Loudness is the iPad's own volume: use the side buttons while the app is talking, and check the silent/mute switch isn't on. For more voices: iPad Settings → Accessibility → Spoken Content → Voices → English, and download an Enhanced or Premium voice.</p>
     <h4>Unlock bridge</h4>
@@ -533,7 +534,7 @@ const scr = $("#screen");
 /* ---- Speech ---- */
 /* Voice: prefer the device's natural "Enhanced"/"Premium" English voices; the parent panel can pick one. */
 let VOICE = ""; try { VOICE = localStorage.getItem(KEY + "-voice") || ""; } catch (e) {}
-const VOICE_PREFS = ["Samantha (Enhanced)", "Ava (Premium)", "Ava (Enhanced)", "Zoe (Premium)", "Zoe (Enhanced)", "Evan (Enhanced)", "Nathan (Enhanced)", "Allison (Enhanced)", "Samantha", "Google US English", "Microsoft Aria Online (Natural) - English (United States)", "Microsoft Jenny Online (Natural) - English (United States)"];
+const VOICE_PREFS = ["Matilda (Premium)", "Matilda (Enhanced)", "Samantha (Enhanced)", "Ava (Premium)", "Ava (Enhanced)", "Zoe (Premium)", "Zoe (Enhanced)", "Evan (Enhanced)", "Nathan (Enhanced)", "Allison (Enhanced)", "Samantha", "Google US English", "Microsoft Aria Online (Natural) - English (United States)", "Microsoft Jenny Online (Natural) - English (United States)"];
 function voices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
 function pickVoice() {
   const vs = voices(); if (!vs.length) return null;
@@ -541,7 +542,28 @@ function pickVoice() {
   for (const pref of VOICE_PREFS) { const v = vs.find(v => v.name === pref || v.name.startsWith(pref)); if (v) return v; }
   return vs.find(v => /enhanced|premium|natural/i.test(v.name)) || vs.find(v => v.lang === "en-US") || vs[0];
 }
+/* Bud's voice: the bridge serves bud's recording of a line (GET /say?t=…, 404 until bud records it,
+   which it does within ~15 minutes of the first miss). Anything not recorded, or no answer within
+   1.5 s, falls back to the iPad voice below. One shared <audio> so iOS keeps allowing playback. */
+let BUDVOICE = true; try { BUDVOICE = localStorage.getItem(KEY + "-budvoice") !== "0"; } catch (e) {}
+const sayAudio = new Audio(); sayAudio.preload = "auto";
+const sayMissing = new Set(); let sayToken = 0;
+function stopSpeech() { sayToken++; try { sayAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
 function speak(text) {
+  if (S.muted) return;
+  stopSpeech();
+  const t = String(text || "").replace(/\s+/g, " ").trim(); if (!t) return;
+  const key = t.toLowerCase();
+  if (!BUDVOICE || !BR.url || sayMissing.has(key)) return speakDevice(t);
+  const my = sayToken; let done = false;
+  const fallback = (miss) => { if (done || my !== sayToken) return; done = true; if (miss) sayMissing.add(key); try { sayAudio.pause(); } catch (e) {} speakDevice(t); };
+  const timer = setTimeout(() => fallback(false), 1500);
+  sayAudio.onplaying = () => { if (my === sayToken) { done = true; clearTimeout(timer); } };
+  sayAudio.onerror = () => { if (my !== sayToken || (sayAudio.error && sayAudio.error.code === 1)) return; clearTimeout(timer); fallback(true); };
+  sayAudio.src = BR.url.replace(/\/+$/, "") + "/say?t=" + encodeURIComponent(t);
+  const p = sayAudio.play(); if (p && p.catch) p.catch(() => { clearTimeout(timer); fallback(false); });
+}
+function speakDevice(text) {
   if (S.muted || !("speechSynthesis" in window)) return;
   try {
     speechSynthesis.cancel();
@@ -1406,8 +1428,10 @@ $("#plink").onclick = openPin;
 $("#pinCancel").onclick = () => { $("#pinwrap").hidden = true; };
 $("#lock").onclick = () => { $("#parent").open = false; $("#parent").hidden = true; };
 $("#setPin").onclick = () => { const p = $("#newPin").value.trim(); if (!/^\d{4,6}$/.test(p)) { $("#pinNote").textContent = "Use 4 to 6 digits."; return; } S.pin = p; $("#newPin").value = ""; $("#pinNote").textContent = "PIN changed."; save(); };
-$("#voiceSel").onchange = () => { VOICE = $("#voiceSel").value; try { localStorage.setItem(KEY + "-voice", VOICE); } catch (e) {} fillVoices(); speak("Hi Cooper! This is my voice."); };
+$("#voiceSel").onchange = () => { VOICE = $("#voiceSel").value; try { localStorage.setItem(KEY + "-voice", VOICE); } catch (e) {} fillVoices(); const was = S.muted; S.muted = false; speakDevice("Hi Cooper! This is my voice."); S.muted = was; };
 $("#voiceTry").onclick = () => { const was = S.muted; S.muted = false; speak("Hi Cooper! Let's do some math. Get 9 right to start a bonus!"); S.muted = was; };
+$("#budVoice").checked = BUDVOICE;
+$("#budVoice").onchange = (e) => { BUDVOICE = e.target.checked; try { localStorage.setItem(KEY + "-budvoice", BUDVOICE ? "1" : "0"); } catch (x) {} };
 $("#bUrl").value = BR.url || ""; $("#bKey").value = BR.key || "";
 $("#bSave").onclick = () => {
   BR = { url: $("#bUrl").value.trim(), key: $("#bKey").value.trim() };
@@ -1432,7 +1456,7 @@ $("#bankPlus").onclick = () => { S.bank++; save(); if (["home","spend","store","
 $("#bankMinus").onclick = () => { S.bank = Math.max(0, S.bank - 1); save(); if (["home","spend","store","result","timeup"].includes(S.view)) render(); };
 $("#jump").onclick = (e) => { const b = e.target.closest("button[data-go]"); if (b) go(b.dataset.go); };
 $("#fast").onclick = (e) => { S.speed = S.speed === 1 ? 20 : 1; e.target.setAttribute("aria-pressed", String(S.speed > 1)); };
-$("#mute").onclick = (e) => { S.muted = !S.muted; e.target.setAttribute("aria-pressed", String(S.muted)); e.target.textContent = S.muted ? "Sound off" : "Sound on"; if (S.muted) try { speechSynthesis.cancel(); } catch (x) {} save(); };
+$("#mute").onclick = (e) => { S.muted = !S.muted; e.target.setAttribute("aria-pressed", String(S.muted)); e.target.textContent = S.muted ? "Sound off" : "Sound on"; if (S.muted) stopSpeech(); save(); };
 $("#reset").onclick = () => { const pin = S.pin; S = fresh(); S.pin = pin; $("#fast").setAttribute("aria-pressed", "false"); $("#mute").setAttribute("aria-pressed", "false"); $("#mute").textContent = "Sound on"; save(); go("home"); };
 $("#mute").setAttribute("aria-pressed", String(S.muted)); $("#mute").textContent = S.muted ? "Sound off" : "Sound on";
 parentPanel(); renderRecords(); applyUps();
