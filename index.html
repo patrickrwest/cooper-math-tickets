@@ -133,6 +133,15 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .board .pc { position: relative; z-index: 1; }
 .board .white .pc { color: var(--pc-white); text-shadow: 0 0 1.2cqw rgba(0,0,0,.9), 0 0 .4cqw #000; }
 .board .black .pc { color: var(--pc-black); text-shadow: 0 .3cqw .6cqw rgba(0,0,0,.35); }
+.board.mover { touch-action: none; }
+.board .sel::before { content: ""; position: absolute; inset: 0; background: var(--butter); opacity: .8; }
+.board .sel .pc { display: inline-block; transform: translateY(-6%) scale(1.18); }
+.board .lifted .pc { opacity: .25; }
+.board .nudge .pc { display: inline-block; animation: nudge .55s; }
+@keyframes nudge { 25% { transform: translateY(-14%) scale(1.2); } 50% { transform: none; } 75% { transform: translateY(-8%) scale(1.1); } }
+.chessghost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; line-height: 1; font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif;
+  color: var(--pc-white); text-shadow: 0 0 6px rgba(0,0,0,.9), 0 0 2px #000; }
+.chesstip { min-height: 1.4em; margin: 6px 0 0; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .board button:focus-visible { outline: 3px solid var(--butter); outline-offset: -3px; }
 .lessonbar { display: flex; gap: 8px; justify-content: center; }
 .lessonbar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
@@ -463,23 +472,23 @@ const allDark = []; for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) if (
 const LESSONS = [
   { title: "The chess board", say: "A chess board has 64 squares. Some are light and some are dark. Tap any dark square.",
     pieces: {}, answers: allDark, done: "That's a dark square. The board has 32 light squares and 32 dark squares." },
-  { title: "The king", say: "This is the king. He is the most important piece. He moves one square in any direction. Tap a square the king can move to.",
+  { title: "The king", say: "This is the king. He is the most important piece. He moves one square in any direction. Tap the king, then tap a square he can move to.",
     pieces: { e4: "♔" }, answers: around(4, 3), done: "The king can step one square any way he likes." },
-  { title: "The rook", say: "This is the rook. It looks like a castle. It slides in straight lines, up, down, or sideways. Tap a square the rook can slide to.",
+  { title: "The rook", say: "This is the rook. It looks like a castle. It slides in straight lines, up, down, or sideways. Tap the rook, then tap a square it can slide to.",
     pieces: { a1: "♖" }, answers: [...ray(0,0,1,0), ...ray(0,0,0,1)], done: "The rook slides as far as it wants in a straight line." },
-  { title: "The bishop", say: "This is the bishop. It slides on the diagonals, like an X. Tap a square the bishop can slide to.",
+  { title: "The bishop", say: "This is the bishop. It slides on the diagonals, like an X. Tap the bishop, then tap a square it can slide to.",
     pieces: { d4: "♗" }, answers: [...ray(3,3,1,1), ...ray(3,3,-1,-1), ...ray(3,3,1,-1), ...ray(3,3,-1,1)], done: "The bishop slides diagonally. It always stays on the same color square." },
-  { title: "The queen", say: "This is the queen. She is the strongest piece. She can slide like a rook AND like a bishop. Tap a square the queen can slide to.",
+  { title: "The queen", say: "This is the queen. She is the strongest piece. She can slide like a rook AND like a bishop. Tap the queen, then tap a square she can slide to.",
     pieces: { d4: "♕" }, answers: [...ray(3,3,1,0), ...ray(3,3,-1,0), ...ray(3,3,0,1), ...ray(3,3,0,-1), ...ray(3,3,1,1), ...ray(3,3,-1,-1), ...ray(3,3,1,-1), ...ray(3,3,-1,1)], done: "The queen slides any direction. Straight or diagonal." },
-  { title: "The knight", say: "This is the knight. It looks like a horse. It jumps in an L shape: two squares one way, then one square sideways. Tap a square the knight can jump to.",
+  { title: "The knight", say: "This is the knight. It looks like a horse. It jumps in an L shape: two squares one way, then one square sideways. Tap the knight, then tap a square it can jump to.",
     pieces: { d4: "♘" }, answers: knight(3, 3), done: "The knight jumps in an L. It is the only piece that can jump over others." },
-  { title: "The pawn", say: "This is a pawn. Pawns are the little ones. A pawn walks forward one square. Tap the square this pawn walks to.",
+  { title: "The pawn", say: "This is a pawn. Pawns are the little ones. A pawn walks forward one square. Tap the pawn, then tap the square it walks to.",
     pieces: { e2: "♙" }, answers: ["e3", "e4"], done: "The pawn walks forward. On its very first move it may go two squares." },
   { title: "Find the king", say: "All the pieces are on the board. Can you find the king? Tap the king.",
     pieces: { e1: "♔", d1: "♕", a1: "♖", h1: "♖", c1: "♗", f1: "♗", b1: "♘", g1: "♘", e2: "♙", d2: "♙" }, answers: ["e1"], done: "That's the king. He has a cross on top of his crown." },
   { title: "Find the queen", say: "Now find the queen. She is right next to the king. Tap the queen.",
     pieces: { e1: "♔", d1: "♕", a1: "♖", h1: "♖", c1: "♗", f1: "♗", b1: "♘", g1: "♘" }, answers: ["d1"], done: "That's the queen. Her crown has little points." },
-  { title: "Capture!", say: "The rook can slide onto the black pawn and capture it. Tap the black pawn.",
+  { title: "Capture!", say: "The rook can slide onto the black pawn and capture it. Tap the rook, then tap the black pawn.",
     pieces: { a4: "♖", f4: "♟" }, answers: ["f4"], done: "The rook captures the pawn by sliding onto its square and taking its place." },
 ];
 
@@ -1047,8 +1056,8 @@ function makeDrill() {
   if (!targets.length) return makeDrill();
   const answers = victimSq ? [victimSq] : targets, vname = victim ? PIECE_NAMES[victim] : null;
   const phrase = victimSq ? cap(name) + " takes " + vname + " on " + victimSq : cap(name) + " to " + (answers.length === 1 ? answers[0] : "any yellow square");
-  const say = victimSq ? "The " + name + " " + MOVE_WORDS[name] + ". " + cap(name) + " takes " + vname + " on " + victimSq + ". Say it out loud, then tap the " + vname + "."
-    : "The " + name + " " + MOVE_WORDS[name] + ". Say: " + name + " " + MOVE_WORDS[name] + ". Then tap a square it can move to.";
+  const say = victimSq ? "The " + name + " " + MOVE_WORDS[name] + ". " + cap(name) + " takes " + vname + " on " + victimSq + ". Say it out loud, then tap the " + name + " and tap the " + vname + "."
+    : "The " + name + " " + MOVE_WORDS[name] + ". Say: " + name + " " + MOVE_WORDS[name] + ". Then tap the " + name + " and tap a square it can move to.";
   return { title: victimSq ? cap(name) + " takes " + vname : "Move the " + name, say, pieces: pos, answers, show: targets, phrase, done: "Say it again with me: " + phrase + "!" };
 }
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
@@ -1067,29 +1076,87 @@ function startChess(free) {
   let L, label;
   if (step === 0) { const idx = S.lessonsDone % LESSONS.length; L = LESSONS[idx]; L.idx = idx; label = "Chess lesson " + (idx + 1); }
   else { L = makeDrill(); label = "Quick drill " + step + " of 2"; }
-  lesson = { L, step, misses: 0, solved: false, free: !!free };
+  const whites = Object.keys(L.pieces).filter(k => "♔♕♖♗♘♙".includes(L.pieces[k]));
+  const from = whites.length === 1 && !L.answers.includes(whites[0]) ? whites[0] : null;  // a piece to move: tap it, then its square
+  lesson = { L, step, misses: 0, solved: false, free: !!free, from, picked: false, nudges: 0 };
   const hints = S.chessHints !== false;
   scr.innerHTML = '<div class="stamp">♟ ' + label + (free ? ' · chess practice' : ' · before math probe ' + (S.session + 1)) + '</div><h2>' + L.title + '</h2>' +
     '<p class="sub" id="chessSay">' + L.say + '</p>' +
-    boardHTML(L.pieces, hints && L.show ? L.show : null) +
+    boardHTML(L.pieces, hints && L.show && !from ? L.show : null) + '<p class="chesstip" id="chessTip"></p>' +
     '<div class="lessonbar" aria-hidden="true">' + [0,1,2].map(i => '<i class="' + (i < step ? "done" : "") + '"></i>').join("") + '</div>' +
     '<div class="choices" id="chessDone"><div class="row2"><button class="big quiet" id="sayAgain">🔊 Say it again</button>' +
     (L.show ? '<button class="big quiet" id="hintTog" aria-pressed="' + hints + '">' + (hints ? "💡 Hints on" : "💡 Hints off") + '</button>' : "") + '</div></div>';
-  document.querySelectorAll("#board button").forEach(b => b.onclick = () => chessTap(b.dataset.sq));
+  document.querySelectorAll("#board button").forEach(b => b.onclick = () => { if (lesson.noClick) return; chessTap(b.dataset.sq); });
+  if (from) { $("#board").classList.add("mover"); chessDrag(); }
   $("#sayAgain").onclick = () => speak(L.say);
-  const ht = $("#hintTog"); if (ht) ht.onclick = () => { S.chessHints = !(S.chessHints !== false); save(); document.querySelectorAll("#board button").forEach(b => { if (!lesson.solved) b.classList.toggle("pick", S.chessHints !== false && L.show.includes(b.dataset.sq)); }); ht.textContent = S.chessHints !== false ? "💡 Hints on" : "💡 Hints off"; ht.setAttribute("aria-pressed", String(S.chessHints !== false)); };
+  const ht = $("#hintTog"); if (ht) ht.onclick = () => { S.chessHints = !(S.chessHints !== false); save(); document.querySelectorAll("#board button").forEach(b => { if (!lesson.solved && (!lesson.from || lesson.picked)) b.classList.toggle("pick", S.chessHints !== false && L.show.includes(b.dataset.sq)); }); ht.textContent = S.chessHints !== false ? "💡 Hints on" : "💡 Hints off"; ht.setAttribute("aria-pressed", String(S.chessHints !== false)); };
   speak(L.say);
+}
+const sqBtn = (name) => document.querySelector('#board [data-sq="' + name + '"]');
+/* Like a real board: tap the piece to pick it up (no voice, so the instructions keep playing), then tap where it goes.
+   Tapping it again puts it down. Hints (drills) show only while the piece is picked up. */
+function pickPiece(on) {
+  const L = lesson.L; lesson.picked = on; sqBtn(lesson.from).classList.toggle("sel", on); $("#chessTip").textContent = "";
+  if (L.show && S.chessHints !== false && lesson.misses < 2) L.show.forEach(s => sqBtn(s).classList.toggle("pick", on));
+}
+function nudgePiece() {
+  const fb = sqBtn(lesson.from); fb.classList.remove("nudge"); void fb.offsetWidth; fb.classList.add("nudge");
+  lesson.nudges++; if (lesson.nudges >= 2) $("#chessTip").textContent = "First tap the " + PIECE_NAMES[lesson.L.pieces[lesson.from]] + " to pick it up.";
+}
+/* Drag works too: press on the piece, slide, let go on a square. */
+function chessDrag() {
+  const board = $("#board"); let d = null;
+  board.addEventListener("pointerdown", e => {
+    const b = e.target.closest("button"); if (!b || lesson.solved || b.dataset.sq !== lesson.from) return;
+    d = { id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null }; try { board.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  board.addEventListener("pointermove", e => {
+    if (!d || e.pointerId !== d.id) return;
+    if (!d.ghost) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) return;
+      const fb = sqBtn(lesson.from); if (!lesson.picked) pickPiece(true); fb.classList.add("lifted");
+      d.ghost = document.createElement("div"); d.ghost.className = "chessghost"; d.ghost.textContent = SOLID[lesson.L.pieces[lesson.from]];
+      d.ghost.style.fontSize = getComputedStyle(fb).fontSize; document.body.appendChild(d.ghost);
+    }
+    d.ghost.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px) translate(-50%,-70%) scale(1.3)";
+  });
+  const end = e => {
+    if (!d || e.pointerId !== d.id) return; const g = d.ghost; d = null; if (!g) return;
+    g.remove(); sqBtn(lesson.from).classList.remove("lifted");
+    lesson.noClick = true; setTimeout(() => { lesson.noClick = false; }, 60);  // the drop isn't also a tap
+    const t = e.type === "pointerup" && document.elementFromPoint(e.clientX, e.clientY);
+    const tb = t && t.closest && t.closest("#board button");
+    if (tb && tb.dataset.sq !== lesson.from) { lesson.dropped = true; chessTap(tb.dataset.sq); lesson.dropped = false; }
+  };
+  board.addEventListener("pointerup", end); board.addEventListener("pointercancel", end);
+}
+/* Slide the piece to its square; the knight goes along its L (two squares, then one). */
+function animateMove(from, to, piece, done) {
+  const fb = sqBtn(from), tb = sqBtn(to), a = fb.getBoundingClientRect(), z = tb.getBoundingClientRect();
+  const c = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+  const pts = [c(a)], ff = FILES.indexOf(from[0]), fr = +from[1], tf = FILES.indexOf(to[0]), tr = +to[1];
+  if (PIECE_NAMES[piece] === "knight") { const k = Math.abs(tf - ff) === 2 ? sqBtn(to[0] + fr) : sqBtn(from[0] + tr); if (k) pts.push(c(k.getBoundingClientRect())); }
+  pts.push(c(z));
+  const g = document.createElement("div"); g.className = "chessghost"; g.textContent = SOLID[piece]; g.style.fontSize = getComputedStyle(fb).fontSize;
+  document.body.appendChild(g); fb.classList.add("lifted");
+  const kf = pts.map(([x, y]) => ({ transform: "translate(" + x + "px," + y + "px) translate(-50%,-55%)" }));
+  const ms = lesson.dropped ? 1 : pts.length > 2 ? 900 : 450;
+  const fin = () => { g.remove(); fb.classList.remove("lifted"); done(); };
+  if (g.animate) { const an = g.animate(kf, { duration: ms, easing: "ease-in-out", fill: "forwards" }); an.onfinish = fin; } else fin();
 }
 function chessTap(name) {
   if (lesson.solved) return;
-  const b = document.querySelector('#board [data-sq="' + name + '"]'), L = lesson.L;
+  if (lesson.from && !lesson.picked) { if (name === lesson.from) pickPiece(true); else nudgePiece(); return; }
+  if (lesson.from && name === lesson.from) { pickPiece(false); return; }
+  const b = sqBtn(name), L = lesson.L;
   if (L.answers.includes(name)) {
     lesson.solved = true;
-    document.querySelectorAll("#board .pick").forEach(x => x.classList.remove("pick"));
-    b.classList.add("ok");
-    // Animate the move: piece lands on the tapped square.
-    const from = Object.keys(L.pieces).find(k => "♔♕♖♗♘♙".includes(L.pieces[k]));
-    if (from && from !== name && L.show) { const fb = document.querySelector('#board [data-sq="' + from + '"]'); b.className = b.className.replace(" black", "") + " white"; b.innerHTML = '<span class="pc">' + SOLID[L.pieces[from]] + '</span>'; fb.innerHTML = ""; fb.classList.remove("white"); }
+    document.querySelectorAll("#board .pick, #board .sel").forEach(x => x.classList.remove("pick", "sel"));
+    b.classList.add("ok"); $("#chessTip").textContent = "";
+    if (lesson.from) {
+      const from = lesson.from, piece = L.pieces[from];
+      animateMove(from, name, piece, () => { const fb = sqBtn(from); b.className = b.className.replace(" black", "") + " white"; b.innerHTML = '<span class="pc">' + SOLID[piece] + '</span>'; fb.innerHTML = ""; fb.classList.remove("white"); });
+    }
     let line;
     if (lesson.step === 0) { S.lessonsDone++; S.bank += RULES.chessTickets; S.earned += RULES.chessTickets; line = "You got it! " + L.done + " That's " + RULES.chessTickets + " tickets!"; document.querySelector(".stamp").textContent += " · +" + RULES.chessTickets + " tickets"; }
     else { S.drillsDone = (S.drillsDone || 0) + 1; line = "Yes! " + L.done; }
