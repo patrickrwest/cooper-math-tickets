@@ -6,9 +6,11 @@ A single-page web app for a first grader. Math practice unlocks video time and e
 
 ## How a session works
 
+Math probes exist only to unlock video time. Tic-tac-toe, chess practice and the Fun Zone are open any time from the home screen with no limits.
+
 1. **Math probes** — three one-minute probes of first-grade addition (sums within 20) and subtraction (within 10). Answer at least 8 and get 80% right to earn **1 ticket**. A failed probe is redone until it's earned. Every answer flashes a big green ✓ or red ✗.
 1. **Super Bonus (Correct Your Errors)** — after probe 3, an untimed round made of the problems he got wrong this session, padded from his most-missed problems (then random ones) to at least 8. Getting 8 right pays **3 tickets**. He can skip it.
-2. **Tic-tac-toe** — one game for each ticket earned that session. Cooper is X. The computer starts at level 1 (easy to beat) and climbs one level per win, drops one per loss, across 10 levels. Levels 1–5 stay easy; it only plays like a grown-up at 9–10.
+2. **Tic-tac-toe** — unlimited, from the home screen any time. Cooper is X. The computer starts at level 1 (easy to beat) and climbs one level per win, drops one per loss, across 10 levels. Levels 1–5 stay easy; it only plays like a grown-up at 9–10.
 3. **Chess before each probe** — every math probe starts with a short chess block: one progressing lesson (ten in order: the board, king, rook, bishop, queen, knight, pawn, find the king, find the queen, capture; then they repeat; pays **2 tickets**) followed by two quick movement drills. A drill shows one white piece with its legal squares highlighted, about half the time with a black piece to capture, and the voice says the move ("Queen takes pawn on e5") for Cooper to repeat out loud before tapping. A **Hints** button toggles the highlights so he can wean off them. The board uses chess.com's colours with coordinates outside the board.
 4. **Spend** — videos don't cost tickets: a passed round of 3 probes unlocks one 30-minute block (plus any bonus). Tickets are sticker money only. Every video block requires a fresh round of 3 passed probes.
 

@@ -213,12 +213,13 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <p id="bNote"></p>
     <h4>Bonus minutes</h4>
     <p>Probe 1: 30 s per correct answer past 8. Probes 2 and 3 double the bonus when he matches or beats the previous probe. Max 15 min. Bonus banked: <b id="pBonus">0</b> min. <button id="bonusMinus">−1 min</button> <button id="bonusPlus">+1 min</button></p>
-    <p>Rules: 3 math probes per session, 1 minute each, 80% right earns a ticket; a failed probe is redone. After probe 3, a Super Bonus round replays his wrong answers (padded from his most-missed problems to at least 8): 8 right pays 3 tickets. Videos never exceed <span id="pMax"></span> minutes; leftover bonus stays banked. Every video block needs a fresh round of 3 probes. Each ticket earned also earns one tic-tac-toe game. One chess lesson per session. Videos don't cost tickets: a passed round of 3 probes unlocks <span id="pMin"></span> minutes (plus bonus). Tickets are only for stickers.</p>
+    <p>Rules: 3 math probes per session, 1 minute each, 80% right earns a ticket; a failed probe is redone. After probe 3, a Super Bonus round replays his wrong answers (padded from his most-missed problems to at least 8): 8 right pays 3 tickets. Videos never exceed <span id="pMax"></span> minutes; leftover bonus stays banked. Every video block needs a fresh round of 3 probes. Tic-tac-toe and chess practice are unlimited from the home screen; chess lessons still run before each probe. Videos don't cost tickets: a passed round of 3 probes unlocks <span id="pMin"></span> minutes (plus bonus). Tickets are only for stickers.</p>
     <div class="row" id="jump">
       <button data-go="home" aria-pressed="true">Start</button>
       <button data-go="probe">Math probe</button>
       <button data-go="super">Super bonus</button>
       <button data-go="ttt">Tic-tac-toe</button>
+      <button data-go="chessfree">Chess practice</button>
       <button data-go="chess">Chess</button>
       <button data-go="spend">Spend</button>
       <button data-go="store">Sticker store</button>
@@ -476,7 +477,8 @@ function go(view) {
   document.querySelectorAll("#jump button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === view)));
   if (view === "probe") { if (S.chessFor !== S.session || (S.chessStep || 0) < 3) return startChess(); return startProbe(); }
   if (view === "super") return startSuper();
-  if (view === "ttt") { if (S.gamesLeft <= 0) S.gamesLeft = Math.max(1, S.session); return startTTT(); }
+  if (view === "ttt") return startTTT();
+  if (view === "chessfree") return startChess(true);
   if (view === "chess") return startChess();
   if (view === "watching" && S.left <= 0) S.left = 18 * 60 + 40;
   if (view === "timeup") { S.left = 0; S.endAt = 0; bridge("/lock", {}).catch(() => {}); }
@@ -489,8 +491,8 @@ function render() {
     scr.innerHTML = '<h1>Hi Cooper!</h1>' + bankHTML() + ticketsHTML(S.session) +
       '<p class="sub">' + (S.videoPass ? '✅ Videos are unlocked. ' : '🔒 Do 3 math probes to unlock videos. ') + 'Get ' + RULES.passPct + '% right to earn a ticket. Tickets are for stickers. Math unlocks videos.</p>' +
       '<div class="choices"><button class="big" id="start">' + ((S.chessFor === S.session && (S.chessStep || 0) >= 3) ? "Start math probe " : "Chess, then math probe ") + (Math.min(S.session, RULES.probesNeeded - 1) + 1) + '</button>' +
-      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '<button class="big quiet" id="funNow">🎈 Fun Zone</button></div>' + scoresHTML();
-    $("#funNow").onclick = () => go("fun");
+      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '<div class="row2"><button class="big quiet" id="tttNow">⭕ Tic-tac-toe</button><button class="big quiet" id="chessNow">♟ Chess</button><button class="big quiet" id="funNow">🎈 Fun Zone</button></div></div>' + scoresHTML();
+    $("#funNow").onclick = () => go("fun"); $("#tttNow").onclick = () => go("ttt"); $("#chessNow").onclick = () => go("chessfree");
     $("#start").onclick = () => go("probe");
     const sp = $("#spendNow"); if (sp) sp.onclick = () => go("spend");
   } else if (v === "result") {
@@ -501,9 +503,9 @@ function render() {
       ticketsHTML(S.session) + bankHTML() +
       '<p class="sub">' + (won ? (last ? "That's all 3 tickets!" : "Only " + (RULES.probesNeeded - S.session) + " more to go.")
         : (r.done < RULES.minAnswered ? "Try to answer at least " + RULES.minAnswered + " problems. Redo this probe to earn the ticket." : "You need " + RULES.passPct + "% right. Redo this probe to earn the ticket!")) + '</p>' +
-      (last && S.superReady ? '<div class="choices"><button class="big" id="super">⭐ Super Bonus: fix my mistakes</button><button class="big alt" id="next">Skip to tic-tac-toe</button></div>'
-        : last ? '<button class="big alt" id="next">Play tic-tac-toe</button>' : '<button class="big" id="next">' + (won ? "Next probe" : "Redo probe " + (S.session + 1)) + '</button>');
-    $("#next").onclick = () => { if (last) { S.superReady = false; S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "spend"); } else go("probe"); };
+      (last && S.superReady ? '<div class="choices"><button class="big" id="super">⭐ Super Bonus: fix my mistakes</button><button class="big alt" id="next">Go to videos</button></div>'
+        : last ? '<button class="big alt" id="next">Go to videos</button>' : '<button class="big" id="next">' + (won ? "Next probe" : "Redo probe " + (S.session + 1)) + '</button>');
+    $("#next").onclick = () => { if (last) { S.superReady = false; go("spend"); } else go("probe"); };
     const sb = $("#super"); if (sb) sb.onclick = () => go("super");
     if (r.record && !r.doubled) { confetti(); speak("New record! " + r.right + " right!"); }
     if (r.doubled) { confetti(); speak("Bonus doubled! " + (r.nextGoal ? "Get " + r.nextGoal.x + " right next round to double it again." : "")); }
@@ -513,8 +515,8 @@ function render() {
     scr.innerHTML = (r.won ? '<div class="doubled">SUPER BONUS!</div>' : '<div class="stamp miss">Good practice!</div>') +
       '<h2>' + r.right + ' right out of ' + r.done + '</h2>' +
       (r.won ? '<div class="bonus">🎟 +' + RULES.superTickets + ' tickets for fixing your mistakes!</div>' : '<p class="sub">You need ' + RULES.superNeed + ' right for the super bonus. Those problems will come back next time!</p>') +
-      bankHTML() + '<button class="big alt" id="next">Play tic-tac-toe</button>';
-    $("#next").onclick = () => { S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "spend"); };
+      bankHTML() + '<button class="big alt" id="next">Go to videos</button>';
+    $("#next").onclick = () => go("spend");
     if (r.won) { confetti(); speak("Super bonus! " + RULES.superTickets + " tickets!"); } else speak("Good practice, Cooper. You got " + r.right + " right.");
   } else if (v === "spend") {
     const canVid = S.bank >= RULES.videoCost && S.videoPass;
@@ -523,7 +525,6 @@ function render() {
       '<div class="choices">' +
       '<button class="big sky" id="vid"' + (canVid ? "" : " disabled") + '>Watch videos<br><small>' + RULES.rewardMins + ' minutes' + (S.bonusSecs ? ' + ' + fmtMin(S.bonusSecs) + ' bonus' : "") + '</small></button>' +
       (S.videoPass ? "" : '<button class="big" id="doMath">Start math probes</button>') +
-      (S.bonusSecs >= RULES.tttTradeSecs ? '<button class="big alt" id="tradeTtt">Trade ' + fmtMin(RULES.tttTradeSecs) + ' bonus for a tic-tac-toe game</button>' : "") +
       '<button class="big" id="shop">Sticker store</button>' +
       '<button class="big quiet" id="funBtn">🎈 Fun Zone</button>' +
       '<button class="big quiet" id="keep">Not now</button></div>' +
@@ -536,7 +537,6 @@ function render() {
       S.bank -= RULES.videoCost; S.left = Math.min(cap, base + use); S.bonusSecs -= use; S.session = 0; S.videoPass = false; go("earned");
     };
     const dm = $("#doMath"); if (dm) dm.onclick = () => { S.session = 0; go("probe"); };
-    const tr = $("#tradeTtt"); if (tr) tr.onclick = () => { if (S.bonusSecs < RULES.tttTradeSecs) return; S.bonusSecs -= RULES.tttTradeSecs; S.gamesLeft = 1; save(); go("ttt"); };
     $("#shop").onclick = () => go("store");
     $("#funBtn").onclick = () => go("fun");
     $("#keep").onclick = () => { S.session = 0; go("home"); };
@@ -787,7 +787,7 @@ function startTTT() {
   ttt = { b: Array(9).fill(""), over: false, line: null };
   const t = S.tttStats;
   scr.innerHTML = '<div class="stamp">Tic-tac-toe · level ' + t.level + '</div><h2 id="tttMsg">Your turn, Cooper. You are X.</h2>' +
-    '<p class="sub">Games left: <b id="tttLeft">' + S.gamesLeft + '</b>. One game for each ticket you earned.</p>' +
+    '<p class="sub">Play as much as you like!</p>' +
     '<div class="record" aria-label="Record"><span>🏆 ' + t.w + ' wins</span><span>🤝 ' + t.t + ' ties</span><span>😮 ' + t.l + ' losses</span></div>' +
     '<div class="ttt" id="ttt" aria-label="Tic-tac-toe board"></div><div class="choices" id="tttDone"></div>';
   const g = $("#ttt");
@@ -827,12 +827,10 @@ function tttEnd() {
   if (cooperWon) { t.w++; t.level = Math.min(10, t.level + 1); } else if (w) { t.l++; t.level = Math.max(1, t.level - 1); } else { t.t++; }
   const msg = cooperWon ? "You win, Cooper!" + (t.level > 1 ? " The booth will try harder next time." : "") : w ? "The booth wins this one!" : "It's a tie!";
   $("#tttMsg").textContent = msg; speak(msg);
-  S.gamesLeft = Math.max(0, S.gamesLeft - 1); $("#tttLeft").textContent = S.gamesLeft; save();
-  $("#tttDone").innerHTML = S.gamesLeft > 0 ? '<button class="big alt" id="again">Play again (' + S.gamesLeft + ' left)</button>' :
-    ((S.bonusSecs >= RULES.tttTradeSecs ? '<button class="big quiet" id="trade">Trade ' + fmtMin(RULES.tttTradeSecs) + ' bonus for one more game</button>' : "") + '<button class="big alt" id="toChess">Done! Spend my tickets</button>');
-  const a = $("#again"); if (a) a.onclick = () => startTTT();
-  const t2 = $("#trade"); if (t2) t2.onclick = () => { S.bonusSecs -= RULES.tttTradeSecs; S.gamesLeft = 1; save(); startTTT(); };
-  const c = $("#toChess"); if (c) c.onclick = () => go("spend");
+  save();
+  $("#tttDone").innerHTML = '<button class="big alt" id="again">Play again</button><button class="big quiet" id="tttHome">Done</button>';
+  $("#again").onclick = () => startTTT();
+  $("#tttHome").onclick = () => go("home");
   return true;
 }
 
@@ -883,15 +881,15 @@ function boardHTML(pieces, hints) {
   return h + '</div><div class="files">' + FILES.split("").map(c => "<span>" + c + "</span>").join("") + '</div></div>';
 }
 /* Chess block before probe N: step 0 = progressing lesson, steps 1-2 = drills. */
-function startChess() {
-  if (S.chessFor !== S.session) { S.chessFor = S.session; S.chessStep = 0; }
-  const step = S.chessStep || 0;
+function startChess(free) {
+  if (!free && S.chessFor !== S.session) { S.chessFor = S.session; S.chessStep = 0; }
+  const step = free ? ((S.freeStep || 0) % 3) : (S.chessStep || 0);
   let L, label;
   if (step === 0) { const idx = S.lessonsDone % LESSONS.length; L = LESSONS[idx]; L.idx = idx; label = "Chess lesson " + (idx + 1); }
   else { L = makeDrill(); label = "Quick drill " + step + " of 2"; }
-  lesson = { L, step, misses: 0, solved: false };
+  lesson = { L, step, misses: 0, solved: false, free: !!free };
   const hints = S.chessHints !== false;
-  scr.innerHTML = '<div class="stamp">♟ ' + label + ' · before math probe ' + (S.session + 1) + '</div><h2>' + L.title + '</h2>' +
+  scr.innerHTML = '<div class="stamp">♟ ' + label + (free ? ' · chess practice' : ' · before math probe ' + (S.session + 1)) + '</div><h2>' + L.title + '</h2>' +
     '<p class="sub" id="chessSay">' + L.say + '</p>' +
     boardHTML(L.pieces, hints && L.show ? L.show : null) +
     '<div class="lessonbar" aria-hidden="true">' + [0,1,2].map(i => '<i class="' + (i < step ? "done" : "") + '"></i>').join("") + '</div>' +
@@ -915,8 +913,14 @@ function chessTap(name) {
     let line;
     if (lesson.step === 0) { S.lessonsDone++; S.bank += RULES.chessTickets; S.earned += RULES.chessTickets; line = "You got it! " + L.done + " That's " + RULES.chessTickets + " tickets!"; document.querySelector(".stamp").textContent += " · +" + RULES.chessTickets + " tickets"; }
     else { S.drillsDone = (S.drillsDone || 0) + 1; line = "Yes! " + L.done; }
-    S.chessStep = lesson.step + 1; save();
+    if (lesson.free) S.freeStep = (S.freeStep || 0) + 1; else S.chessStep = lesson.step + 1;
+    save();
     $("#chessSay").textContent = line; speak(line);
+    if (lesson.free) {
+      $("#chessDone").innerHTML = '<button class="big alt" id="nextC">Another one!</button><button class="big quiet" id="doneC">Done</button>';
+      $("#nextC").onclick = () => startChess(true); $("#doneC").onclick = () => go("home");
+      return;
+    }
     const last = S.chessStep >= 3;
     $("#chessDone").innerHTML = last ? '<button class="big" id="nextC">Start math probe ' + (S.session + 1) + '</button>' : '<button class="big alt" id="nextC">Next: quick drill ' + S.chessStep + '</button>';
     $("#nextC").onclick = () => last ? go("probe") : startChess();
