@@ -38,6 +38,10 @@ Free play from the home screen. Every sticker is a hero of one of five balanced 
 - **1 v 1:** his champion against any sticker in the store, computer-controlled at the same level.
 - **Level up:** tickets raise an owned hero's level (level 2 costs 2, level 3 costs 4 … cap 10), each level +4 HP and +1 attack. Guest heroes (stickers he doesn't own) can fight but stay level 1.
 
+## Generated chapters (bud + Wes)
+
+After the six built-in chapters, new ones come from the local model on bud. A nightly "quest forge" script asks the model for the next chapter as strict JSON (title, two intro lines, outro, foe kinds, a boss with a taunt and a defeat line), validates it (schema, banned words, first-grade word length), has the model review it a second time, and posts it to the bridge as **pending**. A parent approves or rejects it on the bridge's `/parent` page; the app downloads only approved chapters and plays them in the same battle engine. See `cooper-unlock-bridge/forge/`.
+
 ## Fun Zone
 
 A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them. Each sticker has short in-character lines shown in a speech bubble Cooper can read: a tap spins it and says its line out loud, stickers chatter on their own every few seconds, and a hard bump makes one of them speak. A Batman: The Brave and the Bold pack (Batman, Blue Beetle, Green Arrow, Plastic Man, Booster Gold, Red Tornado, Black Canary, Bat-Mite, The Atom, Aquaman) is in the store. If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.

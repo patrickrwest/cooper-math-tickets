@@ -1200,7 +1200,7 @@ const BOSSES = [
   { id: "b1", name: "King Blob", icon: "👑", cls: "tank" }, { id: "b2", name: "Storm Giant", icon: "🌪️", cls: "zap" }, { id: "b3", name: "The Mega Crab", icon: "🦀", cls: "hero" },
   { id: "b4", name: "Nightmare Knight", icon: "🖤", cls: "hero" }, { id: "b5", name: "Lava Worm", icon: "🪱", cls: "tank" }, { id: "b6", name: "The Sticker Thief", icon: "🎭", cls: "speed" },
 ];
-const STORY = [
+const STORY_BASE = [
   { title: "The Missing Stickers", intro: ["Oh no! Someone took stickers from the Fun Zone.", "Your team follows gooey footprints into the Green Woods."], foes: 2, outro: "The blobs squish away. You find a trail of glitter!" },
   { title: "The Grumpy Sky", intro: ["Dark clouds grumble over the hills.", "They don't want you to pass. Time to clear the sky!"], foes: 3, outro: "The sun comes out. A bat flies off with a sticker in its claws!" },
   { title: "The Dark Cave", intro: ["You follow the bat into a cave.", "It is dark. Something clicks and clacks in the shadows."], foes: 3, outro: "You find a pile of stickers! But not all of them." },
@@ -1208,6 +1208,24 @@ const STORY = [
   { title: "The Lava Bridge", intro: ["Inside the castle, a bridge crosses hot lava.", "Golems block the way. Careful, it's hot!"], foes: 4, outro: "You cross the bridge. The thief is just ahead!" },
   { title: "The Sticker Thief", intro: ["There! The Sticker Thief has a bag of your stickers.", "\"You'll never get them back!\" it laughs. Prove it wrong!"], foes: 4, outro: "You did it! Every sticker is back in the Fun Zone. You're a legend, Cooper!" },
 ];
+let STORY = STORY_BASE.slice(), EXTRA = [];
+/* Generated chapters from the forge on bud, approved by a parent on the bridge. */
+function loadExtraChapters() {
+  if (!BR.url) return Promise.resolve();
+  try { EXTRA = JSON.parse(localStorage.getItem(KEY + "-chapters") || "[]") || []; } catch (e) { EXTRA = []; }
+  STORY = STORY_BASE.concat(EXTRA.map(extraToStory));
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 5000);
+  return fetch(BR.url.replace(/\/+$/, "") + "/chapters", { signal: ctl.signal }).then(r => r.json()).then(j => {
+    const chs = (j.chapters || []).filter(c => c.chapter && c.status === "approved").sort((a, b) => a.number - b.number);
+    EXTRA = chs; try { localStorage.setItem(KEY + "-chapters", JSON.stringify(chs)); } catch (e) {}
+    STORY = STORY_BASE.concat(EXTRA.map(extraToStory));
+  }).catch(() => {});
+}
+function extraToStory(c) {
+  const ch = c.chapter, b = ch.boss || {};
+  return { title: ch.title, intro: ch.intro || [], outro: ch.outro || "You did it!", foes: Math.min(4, Math.max(2, ch.foes || 3)), foeKinds: ch.foeKinds || [],
+    boss: { id: c.id, name: b.name || "Big Boss", icon: b.icon || "👾", cls: CLASSES[b.cls] ? b.cls : "hero", taunt: b.taunt, beaten: b.beaten }, generated: true };
+}
 let rpg = null;
 function partyIds() { if (!Array.isArray(S.party)) S.party = []; S.party = S.party.filter(id => S.store.some(s => s.id === id)); return S.party; }
 function fighterCard(f, tappable) {
@@ -1220,6 +1238,7 @@ function fighterCard(f, tappable) {
 /* ---- Hub ---- */
 function renderRpg() {
   rpg = null;
+  if (!renderRpg.loaded || Date.now() - (renderRpg.at || 0) > 60000) { renderRpg.loaded = true; renderRpg.at = Date.now(); const n = STORY.length; loadExtraChapters().then(() => { if (S.view === "rpg" && STORY.length !== n) renderRpg(); }); }
   const ch = Math.min(S.storyChapter || 0, STORY.length - 1), done = (S.storyChapter || 0) >= STORY.length;
   const party = partyIds();
   const owned = S.store.filter(s => isOwned(s.id)), others = S.store.filter(s => !isOwned(s.id));
@@ -1233,7 +1252,8 @@ function renderRpg() {
     '<button class="big sky" id="duel"' + (party.length < 1 ? " disabled" : "") + '>🥊 1 v 1 battle</button>' +
     '<button class="big alt" id="lvl">⬆️ Level up my heroes</button></div>' +
     (party.length !== 4 ? '<p class="note">Story needs exactly 4 heroes. You have ' + party.length + '.</p>' : "") +
-    '<div class="lessonbar" aria-hidden="true">' + STORY.map((_, i) => '<i class="' + (i < (S.storyChapter || 0) ? "done" : "") + '"></i>').join("") + '</div>';
+    '<div class="lessonbar" aria-hidden="true">' + STORY.map((_, i) => '<i class="' + (i < (S.storyChapter || 0) ? "done" : "") + '"></i>').join("") + '</div>' +
+    (EXTRA.length ? '<p class="note">' + EXTRA.length + ' bonus chapter' + (EXTRA.length > 1 ? "s" : "") + ' written by bud and approved by Dad!</p>' : "");
   $("#back").onclick = () => go("home");
   document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const id = b.dataset.pick, p = partyIds(); const i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else if (p.length < 4) p.push(id); else { speak("Your party is full. Tap a hero to remove one."); return; } save(); renderRpg(); });
   $("#story").onclick = () => { if (done) S.storyChapter = 0; startStory(); };
@@ -1278,8 +1298,9 @@ function startStory() {
     const avg = Math.max(1, Math.round(heroes.reduce((a, h) => a + h.lv, 0) / heroes.length));
     const foeLv = Math.max(1, avg + Math.floor(ch / 2) - 1);
     const foes = [];
-    for (let i = 0; i < C.foes - 1; i++) { const F = FOES[(ch * 2 + i) % FOES.length]; const f = makeFighter({ id: F.id, name: F.name, group: "foe" }, foeLv, "B"); f.icon = F.icon; f.cls = CLASSES[F.cls]; f.max = f.hp = Math.round((f.cls.hp + (foeLv - 1) * 4) * 0.8); f.atk = f.cls.atk + foeLv - 1; f.spd = f.cls.spd; foes.push(f); }
-    const B = BOSSES[ch]; const boss = makeFighter({ id: B.id, name: B.name, group: "foe" }, foeLv + 1, "B"); boss.icon = B.icon; boss.cls = CLASSES[B.cls]; boss.max = boss.hp = Math.round((boss.cls.hp + foeLv * 4) * 1.6); boss.atk = boss.cls.atk + foeLv; boss.spd = boss.cls.spd; boss.boss = true; foes.push(boss);
+    const kinds = (C.foeKinds || []).map(k => FOES.find(f => f.id === k)).filter(Boolean);
+    for (let i = 0; i < C.foes - 1; i++) { const F = kinds.length ? kinds[i % kinds.length] : FOES[(ch * 2 + i) % FOES.length]; const f = makeFighter({ id: F.id, name: F.name, group: "foe" }, foeLv, "B"); f.icon = F.icon; f.cls = CLASSES[F.cls]; f.max = f.hp = Math.round((f.cls.hp + (foeLv - 1) * 4) * 0.8); f.atk = f.cls.atk + foeLv - 1; f.spd = f.cls.spd; foes.push(f); }
+    const B = C.boss || BOSSES[ch % BOSSES.length]; const boss = makeFighter({ id: B.id, name: B.name, group: "foe" }, foeLv + 1, "B"); boss.taunt = B.taunt; boss.beaten = B.beaten; boss.icon = B.icon; boss.cls = CLASSES[B.cls]; boss.max = boss.hp = Math.round((boss.cls.hp + foeLv * 4) * 1.6); boss.atk = boss.cls.atk + foeLv; boss.spd = boss.cls.spd; boss.boss = true; foes.push(boss);
     startBattle(heroes, foes, { mode: "story", chapter: ch });
   };
 }
@@ -1288,6 +1309,7 @@ function startBattle(A, B, opts) {
   rpg = { A, B, opts, log: [], turn: 0, order: [], i: 0, busy: false, target: null, over: false };
   [...A, ...B].forEach((f, k) => { f.key = f.side + k; });
   scr.innerHTML = '<div class="battle"><div class="side foes" id="sideB"></div><div class="blog" id="blog"></div><div class="side heroes" id="sideA"></div><div class="actions" id="acts"></div></div>';
+  const bossT = B.find(f => f.taunt); if (bossT) { rpg.log.push("<b>" + esc(bossT.name) + ":</b> “" + esc(bossT.taunt) + "”"); speak(bossT.name + " says: " + bossT.taunt); }
   newRound();
 }
 function newRound() { rpg.turn++; rpg.order = [...rpg.A, ...rpg.B].filter(f => f.alive).sort((a, b) => b.spd - a.spd || (a.side === "A" ? -1 : 1)); rpg.i = 0; [...rpg.A, ...rpg.B].forEach(f => { f.def = false; }); nextTurn(); }
@@ -1353,7 +1375,7 @@ function endBattle(won) {
   const o = rpg.opts; let msg, extra = "";
   if (o.mode === "story") {
     const C = STORY[o.chapter];
-    if (won) { const first = (S.storyChapter || 0) === o.chapter; S.storyChapter = o.chapter + 1; if (first) { S.bank += 1; S.earned += 1; extra = " +1 ticket for a new chapter!"; } S.questWins = (S.questWins || 0) + 1; save(); msg = "Chapter " + (o.chapter + 1) + " complete! " + C.outro; confetti(true); }
+    if (won) { const first = (S.storyChapter || 0) === o.chapter; S.storyChapter = o.chapter + 1; if (first) { S.bank += 1; S.earned += 1; extra = " +1 ticket for a new chapter!"; } S.questWins = (S.questWins || 0) + 1; save(); const bb = rpg.B.find(f => f.beaten); msg = (bb ? bb.name + ": “" + bb.beaten + "” " : "") + "Chapter " + (o.chapter + 1) + " complete! " + C.outro; confetti(true); }
     else msg = "Your team needs a rest. Try again, or level up your heroes!";
   } else { if (won) { S.duelWins = (S.duelWins || 0) + 1; confetti(); } S.duelGames = (S.duelGames || 0) + 1; save(); msg = won ? rpg.A[0].name + " wins the duel! 🏆" : rpg.B[0].name + " wins this time. Rematch?"; }
   $("#acts").innerHTML = '<div class="storybox"><p>' + esc(msg) + esc(extra) + '</p></div><div class="row2">' +
