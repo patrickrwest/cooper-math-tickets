@@ -22,6 +22,14 @@ The home screen shows the ticket bank and a scoreboard: tic-tac-toe wins/ties/lo
 
 Fifty stickers across DC, Marvel, Oddballs, Milo and Minecraft, costing 3, 5 or 8 tickets. Buying one deducts the tickets and tells Cooper to ask a parent for the real sticker; the parent panel lists what he's owed with a **Given** button. The app shows a letter badge per sticker until a parent adds a photo of the real sticker (the app does not draw any characters).
 
+## Level ups
+
+A **Level ups** tab in the store sells things that aren't physical stickers, so there's always something to save for: Fun Zone scenes (space, ocean, night sky, lava), bigger stickers and extra visitors in the Fun Zone, a golden or fire X in tic-tac-toe, blue or wood chess boards, and mega confetti. Buy once, then tap to use (tap a look again to turn it off).
+
+## Public-domain packs
+
+The **Storybook** and **Holiday** packs use characters in the public domain (Winnie-the-Pooh's 1926 book version, Peter Rabbit, Alice, Pinocchio, Peter Pan, Robin Hood, the Oz four, Santa, the Nutcracker, a plain snowman, and so on). Trademarked holiday characters like Frosty and Rudolph are deliberately not included.
+
 ## Fun Zone
 
 A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them. Each sticker has short in-character lines shown in a speech bubble Cooper can read: a tap spins it and says its line out loud, stickers chatter on their own every few seconds, and a hard bump makes one of them speak. A Batman: The Brave and the Bold pack (Batman, Blue Beetle, Green Arrow, Plastic Man, Booster Gold, Red Tornado, Black Canary, Bat-Mite, The Atom, Aquaman) is in the store. If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.

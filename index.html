@@ -146,7 +146,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .sticker b { font: 600 15px var(--display); }
 .sticker .cost { font: 700 14px var(--display); color: var(--ticket); }
 .sticker .grp { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
-.g-dc .badge, .zone .sp.g-dc { background: #2456a8; } .g-odd .badge, .zone .sp.g-odd { background: #8e44ad; } .g-bb .badge, .zone .sp.g-bb { background: #1b2a6b; } .g-chess .badge, .zone .sp.g-chess { background: #5d4037; font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif; } .g-marvel .badge, .zone .sp.g-marvel { background: #c62f2f; } .g-milo .badge, .zone .sp.g-milo { background: #e08a1e; } .g-mc .badge, .zone .sp.g-mc { background: #4c9a2a; }
+.g-dc .badge, .zone .sp.g-dc { background: #2456a8; } .g-odd .badge, .zone .sp.g-odd { background: #8e44ad; } .g-bb .badge, .zone .sp.g-bb { background: #1b2a6b; } .g-story .badge, .zone .sp.g-story { background: #b7791f; } .g-holiday .badge, .zone .sp.g-holiday { background: #b3261e; } .g-chess .badge, .zone .sp.g-chess { background: #5d4037; font-family: "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", serif; } .g-marvel .badge, .zone .sp.g-marvel { background: #c62f2f; } .g-milo .badge, .zone .sp.g-milo { background: #e08a1e; } .g-mc .badge, .zone .sp.g-mc { background: #4c9a2a; }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .tabs button { font: 600 15px var(--body); border-radius: 999px; padding: 6px 14px; border: 2px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
@@ -191,6 +191,21 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .zone .puff { position: absolute; font-size: 26px; pointer-events: none; animation: puff .7s ease-out forwards; }
 @keyframes puff { 0% { opacity: 1; transform: translate(-50%, -50%) scale(.6); } 100% { opacity: 0; transform: translate(-50%, -140%) scale(1.4); } }
 .zone .hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font: 600 13px var(--body); color: var(--ink-soft); background: color-mix(in srgb, var(--card) 85%, transparent); padding: 4px 12px; border-radius: 999px; pointer-events: none; }
+.g-ups .badge { background: #2d9cdb; }
+.sticker.using { border-color: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 35%, transparent); }
+:root[data-xskin="x_gold"] .ttt button.x { color: #d4a017; text-shadow: 0 0 8px #ffd966; }
+:root[data-xskin="x_fire"] .ttt button.x { color: #ff5a1f; text-shadow: 0 -4px 10px #ffb300, 0 -8px 16px #ff3d00; }
+:root[data-board="board_blue"] { --sq-light: #dee3e6; --sq-dark: #8ca2ad; }
+:root[data-board="board_wood"] { --sq-light: #f0d9b5; --sq-dark: #b58863; }
+:root[data-scene="scene_space"] .zone { background: radial-gradient(circle at 70% 30%, #4b3b8f 0, #1a1446 45%, #0b0a24 100%); border-color: #4b3b8f; }
+:root[data-scene="scene_space"] .zone .hint { color: #e9e3d3; background: rgba(0,0,0,.4); }
+:root[data-scene="scene_ocean"] .zone { background: linear-gradient(#7fd3f7, #1f8fcf 55%, #0d5c8c); border-color: #1f8fcf; }
+:root[data-scene="scene_night"] .zone { background: radial-gradient(circle at 20% 20%, #27365f 0, #0f172a 60%); border-color: #27365f; }
+:root[data-scene="scene_night"] .zone .hint { color: #e9e3d3; background: rgba(0,0,0,.4); }
+:root[data-scene="scene_lava"] .zone { background: linear-gradient(#3b2a1a, #6b2b0e 60%, #c2410c); border-color: #6b2b0e; }
+:root[data-scene="scene_lava"] .zone .hint { color: #ffe8d6; background: rgba(0,0,0,.4); }
+:root[data-scene="scene_space"] .zone::before, :root[data-scene="scene_night"] .zone::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff 1px, transparent 1.5px); background-size: 90px 90px, 140px 140px; background-position: 10px 20px, 50px 70px; opacity: .6; }
 .topline { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; flex-wrap: wrap; }
 .topline button { font: 600 15px var(--body); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--ink); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .timerbar i { transition: none; } }
@@ -245,7 +260,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <p id="picNote"></p>
     <div class="row">
       <input id="newName" class="wide" placeholder="New sticker name" aria-label="New sticker name">
-      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="bb">Brave &amp; Bold</option><option value="odd">Oddballs</option><option value="chess">Chess</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
+      <select id="newGroup" aria-label="Group"><option value="dc">DC</option><option value="marvel">Marvel</option><option value="bb">Brave &amp; Bold</option><option value="odd">Oddballs</option><option value="chess">Chess</option><option value="story">Storybook</option><option value="holiday">Holiday</option><option value="milo">Milo</option><option value="mc">Minecraft</option></select>
       <input id="newCost" type="number" min="1" value="3" aria-label="Cost in tickets">
       <button id="addSticker">Add sticker</button>
     </div>
@@ -340,12 +355,62 @@ const DEFAULT_STORE = [
   { id: "batmite", name: "Bat-Mite", group: "bb", tier: 1, cost: 3 },
   { id: "theatom", name: "The Atom", group: "bb", tier: 1, cost: 3 },
   { id: "aquamanbb", name: "Aquaman (Brave & Bold)", group: "bb", tier: 2, cost: 5 },
+  { id: "pooh", name: "Winnie-the-Pooh", group: "story", tier: 2, cost: 5 },
+  { id: "peterrabbit", name: "Peter Rabbit", group: "story", tier: 1, cost: 3 },
+  { id: "alice", name: "Alice", group: "story", tier: 1, cost: 3 },
+  { id: "pinocchio", name: "Pinocchio", group: "story", tier: 1, cost: 3 },
+  { id: "peterpan", name: "Peter Pan", group: "story", tier: 2, cost: 5 },
+  { id: "robinhood", name: "Robin Hood", group: "story", tier: 2, cost: 5 },
+  { id: "mowgli", name: "Mowgli", group: "story", tier: 1, cost: 3 },
+  { id: "sherlock", name: "Sherlock Holmes", group: "story", tier: 2, cost: 5 },
+  { id: "dorothy", name: "Dorothy", group: "story", tier: 1, cost: 3 },
+  { id: "scarecrow", name: "Scarecrow", group: "story", tier: 1, cost: 3 },
+  { id: "tinman", name: "Tin Man", group: "story", tier: 1, cost: 3 },
+  { id: "lion", name: "Cowardly Lion", group: "story", tier: 2, cost: 5 },
+  { id: "mermaid", name: "Little Mermaid", group: "story", tier: 2, cost: 5 },
+  { id: "pussboots", name: "Puss in Boots", group: "story", tier: 1, cost: 3 },
+  { id: "gingerbread", name: "Gingerbread Man", group: "story", tier: 1, cost: 3 },
+  { id: "pigs", name: "Three Little Pigs", group: "story", tier: 2, cost: 5 },
+  { id: "humpty", name: "Humpty Dumpty", group: "story", tier: 1, cost: 3 },
+  { id: "velveteen", name: "Velveteen Rabbit", group: "story", tier: 1, cost: 3 },
+  { id: "popeye", name: "Popeye", group: "story", tier: 2, cost: 5 },
+  { id: "dragon", name: "Dragon", group: "story", tier: 3, cost: 8 },
+  { id: "unicorn", name: "Unicorn", group: "story", tier: 2, cost: 5 },
+  { id: "knight", name: "Knight", group: "story", tier: 1, cost: 3 },
+  { id: "pirate", name: "Pirate", group: "story", tier: 1, cost: 3 },
+  { id: "trex", name: "T. rex", group: "story", tier: 2, cost: 5 },
+  { id: "hercules", name: "Hercules", group: "story", tier: 2, cost: 5 },
+  { id: "santa", name: "Santa Claus", group: "holiday", tier: 3, cost: 8 },
+  { id: "snowman", name: "Snowman", group: "holiday", tier: 1, cost: 3 },
+  { id: "reindeer", name: "Reindeer", group: "holiday", tier: 1, cost: 3 },
+  { id: "elf", name: "Elf", group: "holiday", tier: 1, cost: 3 },
+  { id: "nutcracker", name: "Nutcracker", group: "holiday", tier: 2, cost: 5 },
+  { id: "scrooge", name: "Scrooge", group: "holiday", tier: 1, cost: 3 },
+  { id: "tinytim", name: "Tiny Tim", group: "holiday", tier: 1, cost: 3 },
+  { id: "gingerhouse", name: "Gingerbread House", group: "holiday", tier: 2, cost: 5 },
+  { id: "sleigh", name: "Santa's Sleigh", group: "holiday", tier: 3, cost: 8 },
 ];
-const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "aquaman": "🔱", "greenlantern": "💚", "cyborg": "🦾", "robin": "🐦", "shazam": "🌩️", "supergirl": "✨", "batmobile": "🏎️", "joker": "🃏", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "thor": "🔨", "blackpanther": "🐆", "captainmarvel": "🌟", "antman": "🐜", "drstrange": "🔮", "groot": "🌳", "rocket": "🦝", "thanos": "🧤", "venom": "🖤", "wolverine": "🗡️", "milo1": "🎬", "milo2": "🎈", "james": "🟠", "max": "🐊", "echo": "👧", "toasty": "🍞", "oddballs": "🎉", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾", "sword": "⚔️", "zombie": "🧟", "skeleton": "💀", "enderdragon": "🐉", "wolf": "🐺", "villager": "🧑‍🌾", "axolotl": "🦎", "allay": "🧚", "warden": "🫀", "bee": "🐝", "tnt": "🧨", "portal": "🌀", "alex": "🟧", "cking": "♚", "cqueen": "♛", "crook": "♜", "cbishop": "♝", "cknight": "♞", "cpawn": "♟", "cboard": "🏁", "batmanbb": "🦇", "bluebeetle": "🪲", "greenarrow": "🏹", "plasticman": "🫠", "boostergold": "🥇", "redtornado": "🌪️", "blackcanary": "🎤", "batmite": "🧚", "theatom": "⚛️", "aquamanbb": "🌊"};
-const TALK = {"flash": ["Zoom! Too fast to see!", "Race you to the corner!", "Blink and I'm gone!"], "batman": ["Shh. I work at night.", "Gadgets ready. Let's go.", "Who needs a cape? Me."], "superman": ["Up, up, and off I go!", "Need a lift?", "Nothing is too heavy for me."], "ww": ["Truth wins every time.", "Watch my golden rope!", "Strong and kind. Both!"], "aquaman": ["Fish are my friends!", "Splash time!", "I talk to whales. Do you?"], "greenlantern": ["Green light, go!", "My ring makes anything!", "Brave and bright!"], "cyborg": ["Beep boop. Systems ready!", "Half robot, all hero.", "Loading... hero mode on!"], "robin": ["Ready, Batman?", "Swing time!", "Up high is my spot!"], "shazam": ["One magic word!", "Thunder and lightning!", "I'm a kid too!"], "supergirl": ["Fly with me!", "Faster than a jet!", "I can lift a truck!"], "batmobile": ["Vroom! Hop in!", "Zero to zoom!", "Seat belts, please."], "joker": ["Heehee! Knock knock!", "Pie in the face? Maybe!", "Why did the bat cross the road?"], "ironman": ["Suit on. Let's fly!", "I built this myself.", "Math is my superpower!"], "spidey": ["Thwip! Web time!", "Just hanging around!", "Is it snack time yet?"], "hulk": ["RAWR! Big and green!", "I like to jump far.", "Hulk likes math. Hulk likes you."], "cap": ["Shield up!", "Do the right thing.", "Team, let's go!"], "thor": ["My hammer is heavy!", "Thunder! Boom!", "Mighty friends!"], "blackpanther": ["Quiet as a cat.", "Claws out, kindly.", "Wakanda forever!"], "captainmarvel": ["Higher! Faster!", "I glow when I'm happy.", "Space is my playground."], "antman": ["Small is mighty!", "Can you see me? Here!", "Ants are my pals."], "drstrange": ["Abra-ca-math!", "My cape has a mind of its own.", "Time for a trick!"], "groot": ["I am Groot.", "I am Groot!", "I... am... Groot."], "rocket": ["Got any gadgets?", "Fastest paws in space.", "Don't call me a raccoon!"], "thanos": ["I like to collect things.", "Big, purple, and grumpy.", "Snap! Just kidding."], "venom": ["We are hungry.", "Sticky and slimy!", "Boo! Did I scare you?"], "wolverine": ["Snikt! Claws out.", "I heal fast.", "Not a morning person."], "milo1": ["Let's be curious!", "What should we learn today?", "High five!"], "milo2": ["Friends make it fun!", "Let's play!", "Yay, you!"], "james": ["Oh no! Not again!", "Big idea coming!", "This will totally work."], "max": ["Chomp! Just kidding.", "I'm a crocodile. Hi!", "Snack?"], "echo": ["I'm from the future!", "Let's go, go, go!", "Beep! Time travel!"], "toasty": ["Toasty and warm!", "I'm bread. Hello!", "Butter me up!"], "oddballs": ["Oddballs, assemble!", "Trouble? Us? Never.", "Group hug!"], "creeper": ["Sssss... BOOM!", "Don't look at me!", "Sssurprise!"], "steve": ["Let's mine!", "Dig, dig, dig!", "Craft time!"], "pick": ["Clink! Diamonds!", "Dig deep!", "Keep mining!"], "ender": ["Don't stare...", "Teleport!", "I like blocks."], "sword": ["Swish! Swoosh!", "Shiny and sharp!", "Ready for mobs!"], "zombie": ["Uuuuhhh...", "Snacks? Snaaacks.", "Slow but steady."], "skeleton": ["Rattle rattle!", "Twang! Arrow!", "I'm all bones."], "enderdragon": ["ROAR!", "I rule the End!", "Fly with me!"], "wolf": ["Woof! Got a bone?", "Best friend!", "Sit? Okay!"], "villager": ["Hrmm.", "Trade? Emeralds!", "Hrmm hrmm."], "axolotl": ["Blub blub!", "I'm pink and cute!", "Swim time!"], "allay": ["I'll bring it!", "Music, please!", "Tee hee!"], "warden": ["Shhh. Sneak.", "I hear everything.", "Boom boom."], "bee": ["Buzz buzz!", "Honey time!", "Flowers!"], "tnt": ["Hiss! Boom!", "Don't light me!", "3... 2... 1..."], "portal": ["Whoosh!", "Step inside!", "Purple swirls!"], "alex": ["Let's build!", "Adventure!", "Block party!"], "cking": ["I'm the king! One step at a time.", "Protect me!"], "cqueen": ["I go anywhere!", "Straight or diagonal!"], "crook": ["Straight lines only.", "I'm a castle!"], "cbishop": ["Diagonals are my thing.", "Slide, slide!"], "cknight": ["I jump in an L!", "Neigh! Over you I go."], "cpawn": ["Little but brave!", "One step forward."], "cboard": ["Game on!", "Your move!"], "batmanbb": ["Brave and bold!", "Let's team up!", "To the Batmobile!"], "bluebeetle": ["My scarab talks to me!", "Blue and buggy!", "Armor up!"], "greenarrow": ["Arrow time!", "Bullseye!", "Steady... aim..."], "plasticman": ["Stretchy!", "Watch me bend!", "Boing!"], "boostergold": ["Gold and shiny!", "Hero from the future!", "Smile for the fans!"], "redtornado": ["Spin spin spin!", "Whoosh!", "Wind power!"], "blackcanary": ["La la LAAA!", "My voice is loud!", "Cover your ears!"], "batmite": ["I'm your biggest fan!", "Magic poof!", "Can I help? Please?"], "theatom": ["Tiny but smart!", "Science time!", "Shrink!"], "aquamanbb": ["What an adventure!", "Ahoy, friend!", "Ride the wave!"]};
+const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "aquaman": "🔱", "greenlantern": "💚", "cyborg": "🦾", "robin": "🐦", "shazam": "🌩️", "supergirl": "✨", "batmobile": "🏎️", "joker": "🃏", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "thor": "🔨", "blackpanther": "🐆", "captainmarvel": "🌟", "antman": "🐜", "drstrange": "🔮", "groot": "🌳", "rocket": "🦝", "thanos": "🧤", "venom": "🖤", "wolverine": "🗡️", "milo1": "🎬", "milo2": "🎈", "james": "🟠", "max": "🐊", "echo": "👧", "toasty": "🍞", "oddballs": "🎉", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾", "sword": "⚔️", "zombie": "🧟", "skeleton": "💀", "enderdragon": "🐉", "wolf": "🐺", "villager": "🧑‍🌾", "axolotl": "🦎", "allay": "🧚", "warden": "🫀", "bee": "🐝", "tnt": "🧨", "portal": "🌀", "alex": "🟧", "cking": "♚", "cqueen": "♛", "crook": "♜", "cbishop": "♝", "cknight": "♞", "cpawn": "♟", "cboard": "🏁", "batmanbb": "🦇", "bluebeetle": "🪲", "greenarrow": "🏹", "plasticman": "🫠", "boostergold": "🥇", "redtornado": "🌪️", "blackcanary": "🎤", "batmite": "🧚", "theatom": "⚛️", "aquamanbb": "🌊", "pooh": "🍯", "peterrabbit": "🐰", "alice": "🫖", "pinocchio": "🤥", "peterpan": "🧚", "robinhood": "🏹", "mowgli": "🐯", "sherlock": "🔍", "dorothy": "👠", "scarecrow": "🌾", "tinman": "🪣", "lion": "🦁", "mermaid": "🧜", "pussboots": "🐱", "gingerbread": "🍪", "pigs": "🐷", "humpty": "🥚", "velveteen": "🧸", "popeye": "🥬", "dragon": "🐲", "unicorn": "🦄", "knight": "⚔️", "pirate": "🏴‍☠️", "trex": "🦖", "hercules": "🏛️", "santa": "🎅", "snowman": "⛄", "reindeer": "🦌", "elf": "🧝", "nutcracker": "🥜", "scrooge": "🕯️", "tinytim": "🩼", "gingerhouse": "🏠", "sleigh": "🛷"};
+const TALK = {"flash": ["Zoom! Too fast to see!", "Race you to the corner!", "Blink and I'm gone!"], "batman": ["Shh. I work at night.", "Gadgets ready. Let's go.", "Who needs a cape? Me."], "superman": ["Up, up, and off I go!", "Need a lift?", "Nothing is too heavy for me."], "ww": ["Truth wins every time.", "Watch my golden rope!", "Strong and kind. Both!"], "aquaman": ["Fish are my friends!", "Splash time!", "I talk to whales. Do you?"], "greenlantern": ["Green light, go!", "My ring makes anything!", "Brave and bright!"], "cyborg": ["Beep boop. Systems ready!", "Half robot, all hero.", "Loading... hero mode on!"], "robin": ["Ready, Batman?", "Swing time!", "Up high is my spot!"], "shazam": ["One magic word!", "Thunder and lightning!", "I'm a kid too!"], "supergirl": ["Fly with me!", "Faster than a jet!", "I can lift a truck!"], "batmobile": ["Vroom! Hop in!", "Zero to zoom!", "Seat belts, please."], "joker": ["Heehee! Knock knock!", "Pie in the face? Maybe!", "Why did the bat cross the road?"], "ironman": ["Suit on. Let's fly!", "I built this myself.", "Math is my superpower!"], "spidey": ["Thwip! Web time!", "Just hanging around!", "Is it snack time yet?"], "hulk": ["RAWR! Big and green!", "I like to jump far.", "Hulk likes math. Hulk likes you."], "cap": ["Shield up!", "Do the right thing.", "Team, let's go!"], "thor": ["My hammer is heavy!", "Thunder! Boom!", "Mighty friends!"], "blackpanther": ["Quiet as a cat.", "Claws out, kindly.", "Wakanda forever!"], "captainmarvel": ["Higher! Faster!", "I glow when I'm happy.", "Space is my playground."], "antman": ["Small is mighty!", "Can you see me? Here!", "Ants are my pals."], "drstrange": ["Abra-ca-math!", "My cape has a mind of its own.", "Time for a trick!"], "groot": ["I am Groot.", "I am Groot!", "I... am... Groot."], "rocket": ["Got any gadgets?", "Fastest paws in space.", "Don't call me a raccoon!"], "thanos": ["I like to collect things.", "Big, purple, and grumpy.", "Snap! Just kidding."], "venom": ["We are hungry.", "Sticky and slimy!", "Boo! Did I scare you?"], "wolverine": ["Snikt! Claws out.", "I heal fast.", "Not a morning person."], "milo1": ["Let's be curious!", "What should we learn today?", "High five!"], "milo2": ["Friends make it fun!", "Let's play!", "Yay, you!"], "james": ["Oh no! Not again!", "Big idea coming!", "This will totally work."], "max": ["Chomp! Just kidding.", "I'm a crocodile. Hi!", "Snack?"], "echo": ["I'm from the future!", "Let's go, go, go!", "Beep! Time travel!"], "toasty": ["Toasty and warm!", "I'm bread. Hello!", "Butter me up!"], "oddballs": ["Oddballs, assemble!", "Trouble? Us? Never.", "Group hug!"], "creeper": ["Sssss... BOOM!", "Don't look at me!", "Sssurprise!"], "steve": ["Let's mine!", "Dig, dig, dig!", "Craft time!"], "pick": ["Clink! Diamonds!", "Dig deep!", "Keep mining!"], "ender": ["Don't stare...", "Teleport!", "I like blocks."], "sword": ["Swish! Swoosh!", "Shiny and sharp!", "Ready for mobs!"], "zombie": ["Uuuuhhh...", "Snacks? Snaaacks.", "Slow but steady."], "skeleton": ["Rattle rattle!", "Twang! Arrow!", "I'm all bones."], "enderdragon": ["ROAR!", "I rule the End!", "Fly with me!"], "wolf": ["Woof! Got a bone?", "Best friend!", "Sit? Okay!"], "villager": ["Hrmm.", "Trade? Emeralds!", "Hrmm hrmm."], "axolotl": ["Blub blub!", "I'm pink and cute!", "Swim time!"], "allay": ["I'll bring it!", "Music, please!", "Tee hee!"], "warden": ["Shhh. Sneak.", "I hear everything.", "Boom boom."], "bee": ["Buzz buzz!", "Honey time!", "Flowers!"], "tnt": ["Hiss! Boom!", "Don't light me!", "3... 2... 1..."], "portal": ["Whoosh!", "Step inside!", "Purple swirls!"], "alex": ["Let's build!", "Adventure!", "Block party!"], "cking": ["I'm the king! One step at a time.", "Protect me!"], "cqueen": ["I go anywhere!", "Straight or diagonal!"], "crook": ["Straight lines only.", "I'm a castle!"], "cbishop": ["Diagonals are my thing.", "Slide, slide!"], "cknight": ["I jump in an L!", "Neigh! Over you I go."], "cpawn": ["Little but brave!", "One step forward."], "cboard": ["Game on!", "Your move!"], "batmanbb": ["Brave and bold!", "Let's team up!", "To the Batmobile!"], "bluebeetle": ["My scarab talks to me!", "Blue and buggy!", "Armor up!"], "greenarrow": ["Arrow time!", "Bullseye!", "Steady... aim..."], "plasticman": ["Stretchy!", "Watch me bend!", "Boing!"], "boostergold": ["Gold and shiny!", "Hero from the future!", "Smile for the fans!"], "redtornado": ["Spin spin spin!", "Whoosh!", "Wind power!"], "blackcanary": ["La la LAAA!", "My voice is loud!", "Cover your ears!"], "batmite": ["I'm your biggest fan!", "Magic poof!", "Can I help? Please?"], "theatom": ["Tiny but smart!", "Science time!", "Shrink!"], "aquamanbb": ["What an adventure!", "Ahoy, friend!", "Ride the wave!"], "pooh": ["Oh bother. Is it snack time?", "Think, think, think.", "Honey makes everything better."], "peterrabbit": ["Hop hop! No carrots for me, thanks... okay, one.", "Stay out of the garden! Oops.", "Hop along!"], "alice": ["Curiouser and curiouser!", "Tea party, anyone?", "Which way now?"], "pinocchio": ["I always tell the truth! Mostly.", "Is my nose growing?", "I want to be a real boy."], "peterpan": ["Think happy thoughts!", "Second star to the right!", "I never want to grow up."], "robinhood": ["Bullseye!", "Sharing is my thing.", "To the forest!"], "mowgli": ["My friends are a bear and a panther!", "Jungle time!", "Run with the wolves!"], "sherlock": ["I see a clue!", "Let's solve it.", "Elementary."], "dorothy": ["There's no place like home.", "Follow the yellow road!", "Hi, Toto!"], "scarecrow": ["If I only had a brain... I have one!", "Straw tickles.", "Which way? Both ways!"], "tinman": ["Oil, please!", "I've got a big heart.", "Clank clank."], "lion": ["I'm brave! Mostly.", "ROAR... was that too loud?", "Courage!"], "mermaid": ["Splash! Under the sea!", "Want to swim?", "Shells and pearls!"], "pussboots": ["My boots are fancy.", "Purr-fect!", "Clever cat coming through."], "gingerbread": ["Run, run, as fast as you can!", "Can't catch me!", "Don't eat me!"], "pigs": ["Bricks are best!", "No huffing, no puffing!", "Three is better than one!"], "humpty": ["Careful, I crack easily!", "Nice wall, huh?", "Whoa, wobbly!"], "velveteen": ["Love makes you real.", "Hug me!", "Soft and snuggly."], "popeye": ["Spinach power!", "Toot toot!", "Strong to the finish!"], "dragon": ["ROAR! Fire breath!", "Shiny treasure!", "Fly high!"], "unicorn": ["Sparkle sparkle!", "Rainbows!", "Magic hooves!"], "knight": ["For the kingdom!", "Shield up!", "Dragon? Where?"], "pirate": ["Arrr! Treasure!", "Ahoy, matey!", "X marks the spot!"], "trex": ["ROAR! Tiny arms!", "Stomp stomp!", "I'm the king of the dinos."], "hercules": ["Strongest ever!", "Lift! Heave!", "Hero time!"], "santa": ["Ho ho ho!", "Have you been good?", "Cookies, please!"], "snowman": ["Brrr! Nice and cold!", "Don't let me melt!", "Snowball fight?"], "reindeer": ["Prance! Dash!", "Carrots are my favorite.", "Up, up, and away!"], "elf": ["Toys to make!", "Jingle jingle!", "Candy canes!"], "nutcracker": ["Crack! Got it.", "March, march!", "Sugar plums!"], "scrooge": ["Bah! Just kidding. Merry Christmas!", "I learned to share!", "Humbug? Never!"], "tinytim": ["Hooray for everyone!", "Be kind!", "Merry, merry!"], "gingerhouse": ["Candy walls!", "Don't nibble!", "Frosting roof!"], "sleigh": ["Whoosh! Up we go!", "Presents aboard!", "Jingle all the way!"]};
 const GROUP_LINES = {"dc": ["Hero time!", "Let's save the day!"], "bb": ["Brave and bold!"], "marvel": ["Heroes, assemble!", "Ready for action!"], "odd": ["Oddballs forever!"], "milo": ["Let's learn!"], "mc": ["Block party!"], "chess": ["Your move!"]};
 function lineFor(s) { const L = TALK[s.id] || GROUP_LINES[s.group] || ["Hi, Cooper!"]; return L[rnd(L.length)]; }
-const GROUPS = { dc: "DC", bb: "Brave & Bold", marvel: "Marvel", odd: "Oddballs", milo: "Milo", mc: "Minecraft", chess: "Chess" };
+/* Level ups: things tickets can buy that aren't physical stickers, so the economy keeps going. */
+const UPGRADES = [
+  { id: "scene_space", name: "Space scene", cost: 6, kind: "scene", icon: "🪐", blurb: "Fun Zone in outer space" },
+  { id: "scene_ocean", name: "Ocean scene", cost: 6, kind: "scene", icon: "🌊", blurb: "Fun Zone under the sea" },
+  { id: "scene_night", name: "Night sky", cost: 6, kind: "scene", icon: "🌙", blurb: "Fun Zone with stars" },
+  { id: "scene_lava", name: "Lava world", cost: 8, kind: "scene", icon: "🌋", blurb: "Fun Zone, Minecraft style" },
+  { id: "zone_big", name: "Big stickers", cost: 6, kind: "zone", icon: "🔍", blurb: "Bigger stickers in the Fun Zone" },
+  { id: "zone_more", name: "Extra visitors", cost: 4, kind: "zone", icon: "👥", blurb: "More guest stickers in the Fun Zone" },
+  { id: "x_gold", name: "Golden X", cost: 5, kind: "x", icon: "✨", blurb: "Your X turns gold in tic-tac-toe" },
+  { id: "x_fire", name: "Fire X", cost: 5, kind: "x", icon: "🔥", blurb: "Your X burns in tic-tac-toe" },
+  { id: "board_blue", name: "Blue chess board", cost: 5, kind: "board", icon: "🟦", blurb: "Chess board goes ice blue" },
+  { id: "board_wood", name: "Wood chess board", cost: 5, kind: "board", icon: "🪵", blurb: "Classic wooden chess board" },
+  { id: "conf_mega", name: "Mega confetti", cost: 8, kind: "confetti", icon: "🎊", blurb: "Twice the confetti, every time" },
+];
+function hasUp(id) { return (S.upgrades || []).includes(id); }
+function usingUp(u) { return S.active && S.active[u.kind] === u.id; }
+const GROUPS = { dc: "DC", bb: "Brave & Bold", marvel: "Marvel", odd: "Oddballs", milo: "Milo", mc: "Minecraft", chess: "Chess", story: "Storybook", holiday: "Holiday" };
 
 /* ---- Chess lessons (first-grade level, one tap each) ---- */
 const FILES = "abcdefgh";
@@ -572,17 +637,19 @@ function renderFun() {
   stopFun();
   const owned = [], seen = new Set();
   (S.owned || []).forEach(o => { if (!seen.has(o.id)) { seen.add(o.id); const s = S.store.find(x => x.id === o.id); if (s) owned.push(s); } });
-  const guests = []; if (owned.length < 4) { const pool = S.store.filter(s => !seen.has(s.id)); while (guests.length < 4 - owned.length && pool.length) guests.push(pool.splice(rnd(pool.length), 1)[0]); }
+  const want = hasUp("zone_more") ? 8 : 4;
+  const guests = []; if (owned.length < want) { const pool = S.store.filter(s => !seen.has(s.id)); while (guests.length < want - owned.length && pool.length) guests.push(pool.splice(rnd(pool.length), 1)[0]); }
+  const SZ = hasUp("zone_big") ? 100 : 76;
   scr.innerHTML = '<div class="topline"><button id="back">← Back</button><h2>Fun Zone</h2><button id="shake">🌪 Shake!</button></div>' +
     '<div class="zone" id="zone" aria-label="Sticker playground"><div class="hint">Drag, fling and tap your stickers. ' + (guests.length ? "Faded ones are visiting: buy stickers to keep them!" : "") + '</div></div>';
   $("#back").onclick = () => { stopFun(); go("home"); };
   const zone = $("#zone"), W = () => zone.clientWidth, H = () => zone.clientHeight;
   fun = { sprites: [], raf: 0, lastSay: 0 };
   [...owned.map(s => ({ s, guest: false })), ...guests.map(s => ({ s, guest: true }))].forEach(({ s, guest }, i) => {
-    const el = document.createElement("div"); el.className = "sp g-" + s.group + (guest ? " guest" : "");
+    const el = document.createElement("div"); el.className = "sp g-" + s.group + (guest ? " guest" : ""); el.style.width = el.style.height = SZ + "px"; el.style.fontSize = (SZ / 2) + "px";
     el.innerHTML = (PICS[s.id] ? '<img src="' + PICS[s.id] + '" alt="">' : (ICONS[s.id] || esc(s.name[0]))) + '<span class="nm">' + esc(s.name) + '</span><span class="bub" aria-live="polite"></span>';
     zone.appendChild(el);
-    const sp = { el, s, x: 40 + Math.random() * Math.max(1, W() - 120), y: 40 + Math.random() * Math.max(1, H() - 140), vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3, r: 38, drag: null };
+    const sp = { el, s, x: 40 + Math.random() * Math.max(1, W() - SZ - 50), y: 40 + Math.random() * Math.max(1, H() - SZ - 70), vx: (Math.random() - .5) * 3, vy: (Math.random() - .5) * 3, r: SZ / 2, drag: null };
     fun.sprites.push(sp);
     el.addEventListener("pointerdown", e => { el.setPointerCapture(e.pointerId); sp.drag = { dx: e.clientX - sp.x, dy: e.clientY - sp.y, lx: e.clientX, ly: e.clientY, t: performance.now(), moved: 0 }; sp.vx = sp.vy = 0; el.style.cursor = "grabbing"; });
     el.addEventListener("pointermove", e => { if (!sp.drag) return; const d = sp.drag, now = performance.now(), dt = Math.max(1, now - d.t); sp.vx = (e.clientX - d.lx) / dt * 16; sp.vy = (e.clientY - d.ly) / dt * 16; d.moved += Math.hypot(e.clientX - d.lx, e.clientY - d.ly); d.lx = e.clientX; d.ly = e.clientY; d.t = now; sp.x = e.clientX - d.dx; sp.y = e.clientY - d.dy; });
@@ -594,8 +661,9 @@ function renderFun() {
     const w = W(), h = H(), ss = fun.sprites;
     ss.forEach(sp => {
       if (!sp.drag) { sp.x += sp.vx; sp.y += sp.vy; sp.vx *= .992; sp.vy *= .992; if (Math.hypot(sp.vx, sp.vy) < .25) { sp.vx += (Math.random() - .5) * .4; sp.vy += (Math.random() - .5) * .4; } }
-      if (sp.x < 0) { sp.x = 0; sp.vx = Math.abs(sp.vx) * .9; } if (sp.x > w - 76) { sp.x = w - 76; sp.vx = -Math.abs(sp.vx) * .9; }
-      if (sp.y < 0) { sp.y = 0; sp.vy = Math.abs(sp.vy) * .9; } if (sp.y > h - 76) { sp.y = h - 76; sp.vy = -Math.abs(sp.vy) * .9; }
+      const D = sp.r * 2;
+      if (sp.x < 0) { sp.x = 0; sp.vx = Math.abs(sp.vx) * .9; } if (sp.x > w - D) { sp.x = w - D; sp.vx = -Math.abs(sp.vx) * .9; }
+      if (sp.y < 0) { sp.y = 0; sp.vy = Math.abs(sp.vy) * .9; } if (sp.y > h - D) { sp.y = h - D; sp.vy = -Math.abs(sp.vy) * .9; }
     });
     for (let i = 0; i < ss.length; i++) for (let j = i + 1; j < ss.length; j++) {
       const a = ss[i], b = ss[j], dx = (b.x - a.x), dy = (b.y - a.y), d = Math.hypot(dx, dy) || 1, min = a.r + b.r;
@@ -604,7 +672,7 @@ function renderFun() {
         if (!a.drag) { a.x -= nx * push; a.y -= ny * push; } if (!b.drag) { b.x += nx * push; b.y += ny * push; }
         const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (rel > 0) { if (!a.drag) { a.vx -= rel * nx; a.vy -= rel * ny; } if (!b.drag) { b.vx += rel * nx; b.vy += rel * ny; }
-          if (rel > 3 && performance.now() - (fun.lastPuff || 0) > 250) { fun.lastPuff = performance.now(); puff(a.x + 38 + nx * 38, a.y + 38 + ny * 38, ["💥", "✨", "👋", "😂", "⭐"][rnd(5)]); if (Math.random() < .5) say(Math.random() < .5 ? a : b, false); } }
+          if (rel > 3 && performance.now() - (fun.lastPuff || 0) > 250) { fun.lastPuff = performance.now(); puff(a.x + a.r + nx * a.r, a.y + a.r + ny * a.r, ["💥", "✨", "👋", "😂", "⭐"][rnd(5)]); if (Math.random() < .5) say(Math.random() < .5 ? a : b, false); } }
       }
     }
     ss.forEach(sp => { sp.el.style.setProperty("--tf", "translate(" + sp.x + "px," + sp.y + "px)"); sp.el.style.transform = "translate(" + sp.x + "px," + sp.y + "px)"; });
@@ -623,7 +691,7 @@ function say(sp, voice) {
 }
 function poke(sp) {
   sp.el.classList.remove("spin"); void sp.el.offsetWidth; sp.el.classList.add("spin");
-  sp.vy -= 6; puff(sp.x + 38, sp.y, ["💫", "🎉", "❤️", "😄"][rnd(4)]);
+  sp.vy -= 6; puff(sp.x + sp.r, sp.y, ["💫", "🎉", "❤️", "😄"][rnd(4)]);
   say(sp, true);
 }
 function stopFun() { if (fun) { if (fun.raf) cancelAnimationFrame(fun.raf); clearTimeout(fun.chat); } fun = null; }
@@ -935,22 +1003,41 @@ function chessTap(name) {
 /* ---- Sticker store ---- */
 let tab = "all";
 function renderStore() {
-  const items = S.store.filter(s => tab === "all" || s.group === tab);
+  const items = tab === "ups" ? [] : S.store.filter(s => tab === "all" || s.group === tab);
   scr.innerHTML = '<div class="topline"><button id="back">← Back</button>' + bankHTML() + '</div><h2>Sticker store</h2>' +
     '<p class="sub">Little stickers cost 3. Bigger stickers cost more. Save up for the big ones!</p>' +
-    '<div class="tabs" id="tabs"><button data-t="all">All</button>' + Object.entries(GROUPS).map(([k, n]) => '<button data-t="' + k + '">' + n + '</button>').join("") + '</div>' +
+    '<div class="tabs" id="tabs"><button data-t="all">All</button>' + Object.entries(GROUPS).map(([k, n]) => '<button data-t="' + k + '">' + n + '</button>').join("") + '<button data-t="ups">⬆️ Level ups</button></div>' +
     '<div class="shelf" id="shelf"></div>' +
     (S.owned.length ? '<button class="big quiet" id="toFun">🎈 Play with my stickers</button><h2>My stickers</h2><div class="mine">' + S.owned.map(o => '<span class="' + (o.given ? "" : "pending") + '">' + esc(o.name) + (o.given ? "" : " · ask Dad") + '</span>').join("") + '</div>' : "");
   $("#back").onclick = () => go("spend");
   const tf = $("#toFun"); if (tf) tf.onclick = () => go("fun");
   document.querySelectorAll("#tabs button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.t === tab)); b.onclick = () => { tab = b.dataset.t; renderStore(); }; });
   const shelf = $("#shelf");
+  if (tab === "ups") {
+    $("#shelf").insertAdjacentHTML("beforebegin", '<p class="sub">Level ups change how the app looks and plays. Buy one, then tap it to use it.</p>');
+    UPGRADES.forEach(u => {
+      const owned = hasUp(u.id), using = usingUp(u);
+      const b = document.createElement("button"); b.className = "sticker t" + (u.cost >= 8 ? 3 : 2) + " g-ups" + (using ? " using" : ""); b.disabled = !owned && S.bank < u.cost;
+      b.innerHTML = '<div class="badge">' + u.icon + '</div><b>' + esc(u.name) + '</b><span class="grp">' + esc(u.blurb) + '</span><span class="cost">' + (using ? "✓ Using" : owned ? "Tap to use" : u.cost + " tickets") + '</span>';
+      b.onclick = () => buyUp(u); shelf.appendChild(b);
+    });
+    return;
+  }
   items.forEach(s => {
     const b = document.createElement("button"); b.className = "sticker t" + s.tier + " g-" + s.group; b.disabled = S.bank < s.cost;
     const pic = PICS[s.id];
     b.innerHTML = (pic ? '<img class="pic" src="' + pic + '" alt="">' : '<div class="badge">' + (ICONS[s.id] || esc(s.name[0])) + '</div>') + '<b>' + esc(s.name) + '</b><span class="grp">' + GROUPS[s.group] + '</span><span class="cost">' + s.cost + ' tickets</span>';
     b.onclick = () => buy(s); shelf.appendChild(b);
   });
+}
+function buyUp(u) {
+  if (!hasUp(u.id)) { if (S.bank < u.cost) return; S.bank -= u.cost; S.upgrades = (S.upgrades || []).concat([u.id]); speak("Level up! " + u.name + "!"); confetti(true); }
+  S.active = S.active || {}; S.active[u.kind] = S.active[u.kind] === u.id && ["scene", "x", "board"].includes(u.kind) ? null : u.id; // tap again to turn a look off
+  save(); applyUps(); renderStore();
+}
+function applyUps() {
+  const a = S.active || {};
+  document.documentElement.dataset.xskin = a.x || ""; document.documentElement.dataset.board = a.board || ""; document.documentElement.dataset.scene = a.scene || "";
 }
 function buy(s) {
   if (S.bank < s.cost) return;
@@ -1006,7 +1093,7 @@ function confetti(force) {
   const ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
   const colors = ["#d94f3d", "#f5c84b", "#3f9b7a", "#3b7dd8", "#fff8ef"];
-  const P = Array.from({ length: 160 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12,
+  const P = Array.from({ length: hasUp("conf_mega") ? 340 : 160 }, () => ({ x: innerWidth / 2 + (Math.random() - .5) * 120, y: innerHeight * .45, vx: (Math.random() - .5) * 14, vy: -6 - Math.random() * 12,
     w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .3, col: colors[Math.floor(Math.random() * colors.length)] }));
   let t = 0;
   (function frame() {
@@ -1066,7 +1153,7 @@ $("#fast").onclick = (e) => { S.speed = S.speed === 1 ? 20 : 1; e.target.setAttr
 $("#mute").onclick = (e) => { S.muted = !S.muted; e.target.setAttribute("aria-pressed", String(S.muted)); e.target.textContent = S.muted ? "Sound off" : "Sound on"; if (S.muted) try { speechSynthesis.cancel(); } catch (x) {} save(); };
 $("#reset").onclick = () => { const pin = S.pin; S = fresh(); S.pin = pin; $("#fast").setAttribute("aria-pressed", "false"); $("#mute").setAttribute("aria-pressed", "false"); $("#mute").textContent = "Sound on"; save(); go("home"); };
 $("#mute").setAttribute("aria-pressed", String(S.muted)); $("#mute").textContent = S.muted ? "Sound off" : "Sound on";
-parentPanel(); renderRecords();
+parentPanel(); renderRecords(); applyUps();
 if (S.endAt && S.endAt > Date.now()) go("watching"); else if (S.endAt) go("timeup"); else render();
 </script>
 </body>
