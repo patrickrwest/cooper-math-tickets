@@ -11,24 +11,24 @@
 <meta name="apple-mobile-web-app-title" content="Tickets">
 <meta name="theme-color" content="#d94f3d">
 <title>Cooper's Math Tickets</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+Symbols+2&display=swap">
 <style>
 /* Layout: one centered "ticket booth" card; kid screen inside, collapsible parent panel above. */
 :root {
   --paper: #fbf6e9; --ink: #1f2a44; --ink-soft: #55607a; --ticket: #d94f3d; --ticket-ink: #fff8ef;
   --butter: #f5c84b; --mint: #3f9b7a; --sky: #3b7dd8; --card: #ffffff; --line: #e3dccb; --bar: #1f2a44; --bar-ink: #f4efe2;
-  --sq-light: #f0d9b5; --sq-dark: #b58863; --sq-pick: #f5c84b;
+  --sq-light: #ebecd0; --sq-dark: #739552; --sq-pick: #f6f669; --pc-white: #ffffff; --pc-black: #312e2b;
   --display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
   --body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #161c2c; --ink: #f2ecdc; --ink-soft: #aab3c8; --ticket: #e8644f; --ticket-ink: #fff8ef;
   --butter: #f2c94c; --mint: #5cc39d; --sky: #6fa3f0; --card: #1f2740; --line: #313b58; --bar: #0d1220; --bar-ink: #e9e3d3;
-  --sq-light: #d8c3a0; --sq-dark: #8a6244; --sq-pick: #f2c94c; color-scheme: dark } }
+  --sq-light: #ebecd0; --sq-dark: #739552; --sq-pick: #f6f669; color-scheme: dark } }
 :root[data-theme="dark"] {
   --paper: #161c2c; --ink: #f2ecdc; --ink-soft: #aab3c8; --ticket: #e8644f; --ticket-ink: #fff8ef;
   --butter: #f2c94c; --mint: #5cc39d; --sky: #6fa3f0; --card: #1f2740; --line: #313b58; --bar: #0d1220; --bar-ink: #e9e3d3;
-  --sq-light: #d8c3a0; --sq-dark: #8a6244; --sq-pick: #f2c94c; color-scheme: dark }
+  --sq-light: #ebecd0; --sq-dark: #739552; --sq-pick: #f6f669; color-scheme: dark }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body, button { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
@@ -114,13 +114,22 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .ttt button.win { background: var(--butter); border-color: var(--butter); color: #1f2a44; }
 .ttt button:disabled { cursor: default; }
 /* Chess */
-.board { display: grid; grid-template-columns: repeat(8, 1fr); width: min(100%, 360px); aspect-ratio: 1; border: 4px solid var(--sq-dark); border-radius: 8px; overflow: hidden; }
-.board button { border: 0; padding: 0; font: 400 clamp(22px, 7vw, 36px)/1 serif; cursor: pointer; display: grid; place-items: center; color: #1a1a1a; }
+/* Chess board: fixed 8x8 grid, every square identical, sized from the board width (container units). */
+.board { container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  width: min(100%, 400px); aspect-ratio: 1; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.board button { border: 0; padding: 0; margin: 0; min-width: 0; min-height: 0; width: 100%; height: 100%; position: relative; cursor: pointer;
+  display: grid; place-items: center; font: 400 11.5cqw/1 "Noto Sans Symbols 2", "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif; border-radius: 0; }
 .board .l { background: var(--sq-light); } .board .d { background: var(--sq-dark); }
-.board .pick { box-shadow: inset 0 0 0 4px var(--sq-pick); }
-.board .ok { background: var(--mint); color: #fff; }
-.board .bad { background: var(--ticket); }
-.board .white { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 2px #000; }
+.board .pick::before { content: ""; position: absolute; inset: 0; background: var(--sq-pick); opacity: .55; }
+.board .ok::before { content: ""; position: absolute; inset: 0; background: var(--mint); opacity: .75; }
+.board .bad::before { content: ""; position: absolute; inset: 0; background: var(--ticket); opacity: .75; }
+.board .pc { position: relative; z-index: 1; }
+.board .white .pc { color: var(--pc-white); text-shadow: 0 0 1.2cqw rgba(0,0,0,.9), 0 0 .4cqw #000; }
+.board .black .pc { color: var(--pc-black); text-shadow: 0 .3cqw .6cqw rgba(0,0,0,.35); }
+.board .co { position: absolute; font: 700 2.6cqw/1 var(--body); pointer-events: none; z-index: 1; }
+.board .co.rank { top: 4%; left: 5%; } .board .co.file { bottom: 4%; right: 5%; }
+.board .l .co { color: var(--sq-dark); } .board .d .co { color: var(--sq-light); }
+.board button:focus-visible { outline: 3px solid var(--butter); outline-offset: -3px; }
 .lessonbar { display: flex; gap: 8px; justify-content: center; }
 .lessonbar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
 .lessonbar i.done { background: var(--mint); }
@@ -169,6 +178,9 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
     <div class="row"><button id="lock">Lock parent panel</button></div>
     <h4>Parent PIN</h4>
     <div class="row"><input id="newPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="New PIN" aria-label="New PIN"><button id="setPin">Change PIN</button><span id="pinNote"></span></div>
+    <h4>Voice</h4>
+    <div class="row"><select id="voiceSel" aria-label="Voice"></select><button id="voiceTry">▶ Try</button><span id="voiceNote"></span></div>
+    <p>Voices marked ★ are the natural-sounding ones. Loudness is the iPad's own volume: use the side buttons while the app is talking, and check the silent/mute switch isn't on. For more voices: iPad Settings → Accessibility → Spoken Content → Voices → English, and download an Enhanced or Premium voice.</p>
     <h4>Unlock bridge</h4>
     <p>Unblocks videos in AdGuard while the clock runs, and blocks them again when time is up. The address and key are saved on this device only. Tailscale must be on.</p>
     <div class="row"><input id="bUrl" class="wide" placeholder="https://….ts.net" aria-label="Bridge address" autocomplete="off"><input id="bKey" type="password" placeholder="Bridge key" aria-label="Bridge key" autocomplete="off"><button id="bSave">Save</button><button id="bTest">Test</button></div>
@@ -252,6 +264,8 @@ const GROUPS = { dc: "DC", marvel: "Marvel", milo: "Milo", mc: "Minecraft" };
 
 /* ---- Chess lessons (first-grade level, one tap each) ---- */
 const FILES = "abcdefgh";
+// One solid glyph per piece, coloured by CSS, so white and black pieces share the same shapes (like a real set).
+const SOLID = { "♔": "♚", "♕": "♛", "♖": "♜", "♗": "♝", "♘": "♞", "♙": "♟", "♚": "♚", "♛": "♛", "♜": "♜", "♝": "♝", "♞": "♞", "♟": "♟" };
 const sq = (f, r) => FILES[f] + (r + 1);
 const dark = (f, r) => (f + r) % 2 === 0;
 function ray(f, r, df, dr) { const out = []; let x = f + df, y = r + dr; while (x >= 0 && x < 8 && y >= 0 && y < 8) { out.push(sq(x, y)); x += df; y += dr; } return out; }
@@ -308,10 +322,32 @@ const $ = (s) => document.querySelector(s);
 const scr = $("#screen");
 
 /* ---- Speech ---- */
+/* Voice: prefer the device's natural "Enhanced"/"Premium" English voices; the parent panel can pick one. */
+let VOICE = ""; try { VOICE = localStorage.getItem(KEY + "-voice") || ""; } catch (e) {}
+const VOICE_PREFS = ["Samantha (Enhanced)", "Ava (Premium)", "Ava (Enhanced)", "Zoe (Premium)", "Zoe (Enhanced)", "Evan (Enhanced)", "Nathan (Enhanced)", "Allison (Enhanced)", "Samantha", "Google US English", "Microsoft Aria Online (Natural) - English (United States)", "Microsoft Jenny Online (Natural) - English (United States)"];
+function voices() { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) { return []; } }
+function pickVoice() {
+  const vs = voices(); if (!vs.length) return null;
+  if (VOICE) { const v = vs.find(v => v.name === VOICE); if (v) return v; }
+  for (const pref of VOICE_PREFS) { const v = vs.find(v => v.name === pref || v.name.startsWith(pref)); if (v) return v; }
+  return vs.find(v => /enhanced|premium|natural/i.test(v.name)) || vs.find(v => v.lang === "en-US") || vs[0];
+}
 function speak(text) {
   if (S.muted || !("speechSynthesis" in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = 0.95; u.pitch = 1.05; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch (e) {}
 }
+function fillVoices() {
+  const sel = $("#voiceSel"); if (!sel) return;
+  const vs = voices(), cur = pickVoice();
+  sel.innerHTML = '<option value="">Automatic (' + (cur ? cur.name : "default") + ')</option>' + vs.map(v => '<option value="' + esc(v.name) + '"' + (v.name === VOICE ? " selected" : "") + '>' + esc(v.name) + (/enhanced|premium|natural/i.test(v.name) ? " ★" : "") + '</option>').join("");
+}
+if ("speechSynthesis" in window) { speechSynthesis.onvoiceschanged = fillVoices; setTimeout(fillVoices, 500); }
 
 function fmt(sec) { const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ":" + String(s).padStart(2, "0"); }
 function fmtMin(sec) { const m = Math.floor(sec / 60), s = sec % 60; return m ? (m + (s ? "½" : "") + " min") : s + " sec"; }
@@ -664,7 +700,12 @@ function startChess() {
   for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
     const b = document.createElement("button"); const name = sq(f, r);
     b.className = dark(f, r) ? "d" : "l"; b.dataset.sq = name; b.setAttribute("aria-label", name);
-    const p = L.pieces[name]; if (p) { b.textContent = p; if ("♔♕♖♗♘♙".includes(p)) b.classList.add("white"); }
+    let inner = "";
+    if (r === 0) inner += '<span class="co file">' + FILES[f] + '</span>';
+    if (f === 0) inner += '<span class="co rank">' + (r + 1) + '</span>';
+    const p = L.pieces[name];
+    if (p) { const white = "♔♕♖♗♘♙".includes(p); b.classList.add(white ? "white" : "black"); inner += '<span class="pc">' + SOLID[p] + '</span>'; }
+    b.innerHTML = inner;
     b.onclick = () => chessTap(name); bd.appendChild(b);
   }
   $("#sayAgain").onclick = () => speak(L.say);
@@ -798,6 +839,8 @@ $("#plink").onclick = openPin;
 $("#pinCancel").onclick = () => { $("#pinwrap").hidden = true; };
 $("#lock").onclick = () => { $("#parent").open = false; $("#parent").hidden = true; };
 $("#setPin").onclick = () => { const p = $("#newPin").value.trim(); if (!/^\d{4,6}$/.test(p)) { $("#pinNote").textContent = "Use 4 to 6 digits."; return; } S.pin = p; $("#newPin").value = ""; $("#pinNote").textContent = "PIN changed."; save(); };
+$("#voiceSel").onchange = () => { VOICE = $("#voiceSel").value; try { localStorage.setItem(KEY + "-voice", VOICE); } catch (e) {} fillVoices(); speak("Hi Cooper! This is my voice."); };
+$("#voiceTry").onclick = () => { const was = S.muted; S.muted = false; speak("Hi Cooper! Let's do some math. Get 9 right to start a bonus!"); S.muted = was; };
 $("#bUrl").value = BR.url || ""; $("#bKey").value = BR.key || "";
 $("#bSave").onclick = () => {
   BR = { url: $("#bUrl").value.trim(), key: $("#bKey").value.trim() };
