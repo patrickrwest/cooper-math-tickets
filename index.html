@@ -548,7 +548,15 @@ function pickVoice() {
 let BUDVOICE = true; try { BUDVOICE = localStorage.getItem(KEY + "-budvoice") !== "0"; } catch (e) {}
 const sayAudio = new Audio(); sayAudio.preload = "auto";
 const sayMissing = new Set(); let sayToken = 0;
-function stopSpeech() { sayToken++; try { sayAudio.pause(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} }
+/* iOS only lets speech start from a tap until the page has spoken once from a tap. The iPad-voice fallback
+   starts after the bridge answers, outside the tap, so speak a silent utterance on the first touch to unlock it. */
+let speechUnlocked = false, unlockAt = 0;
+function unlockSpeech() {
+  if (speechUnlocked || !("speechSynthesis" in window)) return; speechUnlocked = true; unlockAt = performance.now();
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+["touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, unlockSpeech, { capture: true, passive: true }));
+function stopSpeech() { sayToken++; try { sayAudio.pause(); } catch (e) {} if (performance.now() - unlockAt > 500) try { speechSynthesis.cancel(); } catch (e) {} }  // don't cancel the unlock in the same tap
 function speak(text) {
   if (S.muted) return;
   stopSpeech();
