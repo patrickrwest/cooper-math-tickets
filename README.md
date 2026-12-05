@@ -58,6 +58,9 @@ The default sticker list is `DEFAULT_STORE` right below it.
 
 ## Storage
 
+With the unlock bridge configured, every change is also backed up to the home server a few seconds later (`POST /save`), and **Restore from Wes** in the parent panel pulls it back onto a new or reset iPad. The bridge serves a parent view at `/parent?key=…` showing the bank, records and stickers owed.
+
+
 Everything (bank, scores, store prices, owned stickers, lesson progress) is saved in the browser's `localStorage` on the device where the page is opened. Sticker pictures are saved separately on the same device, shrunk to 200×200. Nothing is sent anywhere.
 
 ## Running it
