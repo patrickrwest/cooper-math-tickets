@@ -22,7 +22,7 @@ Fifty stickers across DC, Marvel, Oddballs, Milo and Minecraft, costing 3, 5 or 
 
 ## Fun Zone
 
-A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them (a tap spins the sticker and says its name). If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.
+A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them. Each sticker has short in-character lines shown in a speech bubble Cooper can read: a tap spins it and says its line out loud, stickers chatter on their own every few seconds, and a hard bump makes one of them speak. A Batman: The Brave and the Bold pack (Batman, Blue Beetle, Green Arrow, Plastic Man, Booster Gold, Red Tornado, Black Canary, Bat-Mite, The Atom, Aquaman) is in the store. If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.
 
 ## Parent panel (PIN-locked)
 
