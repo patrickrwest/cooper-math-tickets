@@ -59,6 +59,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--body); fo
 .records .empty { color: var(--ink-soft); font-size: 14px; }
 .records .rec { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-soft); }
 .records .rec b { font-size: 16px; }
+@keyframes boom { 0% { transform: scale(1); } 40% { transform: scale(1.25) rotate(-6deg); } 100% { transform: scale(1); } }
+.records .party.boom { animation: boom .5s ease-out; }
 .records .party { font: 700 15px var(--display); background: var(--butter); color: #1f2a44; border: 0; border-radius: 999px; padding: 10px 14px; cursor: pointer; }
 @media (max-width: 759px) { .records ol { grid-template-columns: repeat(3, 1fr); } .records li { grid-template-columns: 1fr; text-align: center; gap: 2px; } }
 .bar { background: var(--bar); color: var(--bar-ink); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
@@ -115,6 +117,11 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .ttt button:disabled { cursor: default; }
 /* Chess */
 /* Chess board: fixed 8x8 grid, every square identical, sized from the board width (container units). */
+.boardwrap { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 6px; row-gap: 4px; width: min(100%, 440px); }
+.boardwrap .ranks { display: grid; grid-template-rows: repeat(8, 1fr); align-items: center; font: 700 clamp(14px, 3.6vw, 20px) var(--display); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.boardwrap .files { grid-column: 2; display: grid; grid-template-columns: repeat(8, 1fr); justify-items: center; font: 700 clamp(14px, 3.6vw, 20px) var(--display); color: var(--ink-soft); }
+.row2 { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.row2 .big { min-width: 0; flex: 1 1 150px; padding: 12px 16px; font-size: 17px; }
 .board { container-type: inline-size; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
   width: min(100%, 400px); aspect-ratio: 1; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.25); }
 .board button { border: 0; padding: 0; margin: 0; min-width: 0; min-height: 0; width: 100%; height: 100%; position: relative; cursor: pointer;
@@ -126,9 +133,6 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .board .pc { position: relative; z-index: 1; }
 .board .white .pc { color: var(--pc-white); text-shadow: 0 0 1.2cqw rgba(0,0,0,.9), 0 0 .4cqw #000; }
 .board .black .pc { color: var(--pc-black); text-shadow: 0 .3cqw .6cqw rgba(0,0,0,.35); }
-.board .co { position: absolute; font: 700 2.6cqw/1 var(--body); pointer-events: none; z-index: 1; }
-.board .co.rank { top: 4%; left: 5%; } .board .co.file { bottom: 4%; right: 5%; }
-.board .l .co { color: var(--sq-dark); } .board .d .co { color: var(--sq-light); }
 .board button:focus-visible { outline: 3px solid var(--butter); outline-offset: -3px; }
 .lessonbar { display: flex; gap: 8px; justify-content: center; }
 .lessonbar i { width: 12px; height: 12px; border-radius: 50%; background: var(--line); display: block; }
@@ -361,10 +365,11 @@ function renderRecords() {
     '<div class="rec"><span>Tic-tac-toe</span><b>' + t.w + '-' + t.t + '-' + t.l + '</b></div>' +
     '<div class="rec"><span>Tic-tac-toe level</span><b>' + t.level + ' / 10</b></div>' +
     '<div class="rec"><span>Chess lessons</span><b>' + S.lessonsDone + '</b></div>' +
+    '<div class="rec"><span>Chess drills</span><b>' + (S.drillsDone || 0) + '</b></div>' +
     '<div class="rec"><span>Super bonuses</span><b>' + (S.superDone || 0) + '</b></div>' +
     '<div class="rec"><span>Tickets ever</span><b>' + S.earned + '</b></div>' +
     '<button class="party" id="party" aria-label="Confetti">🎉 Confetti!</button>';
-  $("#party").onclick = () => { confetti(); speak("Hooray, Cooper!"); };
+  $("#party").onclick = (e) => { confetti(true); e.target.classList.remove("boom"); void e.target.offsetWidth; e.target.classList.add("boom"); speak("Hooray, Cooper!"); };
 }
 function scoresHTML() {
   const t = S.tttStats;
@@ -389,7 +394,7 @@ function stopTick() { if (tick) { clearInterval(tick); tick = null; } }
 function go(view) {
   stopTick(); S.view = view;
   document.querySelectorAll("#jump button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.go === view)));
-  if (view === "probe") return startProbe();
+  if (view === "probe") { if (S.chessFor !== S.session || (S.chessStep || 0) < 3) return startChess(); return startProbe(); }
   if (view === "super") return startSuper();
   if (view === "ttt") { if (S.gamesLeft <= 0) S.gamesLeft = Math.max(1, S.session); return startTTT(); }
   if (view === "chess") return startChess();
@@ -403,7 +408,7 @@ function render() {
   if (v === "home") {
     scr.innerHTML = '<h1>Hi Cooper!</h1>' + bankHTML() + ticketsHTML(S.session) +
       '<p class="sub">' + (S.videoPass ? '✅ Videos are unlocked. ' : '🔒 Do 3 math probes to unlock videos. ') + 'Get ' + RULES.passPct + '% right to earn a ticket. Tickets buy videos and stickers.</p>' +
-      '<div class="choices"><button class="big" id="start">Start math probe ' + (Math.min(S.session, RULES.probesNeeded - 1) + 1) + '</button>' +
+      '<div class="choices"><button class="big" id="start">' + ((S.chessFor === S.session && (S.chessStep || 0) >= 3) ? "Start math probe " : "Chess, then math probe ") + (Math.min(S.session, RULES.probesNeeded - 1) + 1) + '</button>' +
       (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '</div>' + scoresHTML();
     $("#start").onclick = () => go("probe");
     const sp = $("#spendNow"); if (sp) sp.onclick = () => go("spend");
@@ -417,7 +422,7 @@ function render() {
         : (r.done < RULES.minAnswered ? "Try to answer at least " + RULES.minAnswered + " problems. Redo this probe to earn the ticket." : "You need " + RULES.passPct + "% right. Redo this probe to earn the ticket!")) + '</p>' +
       (last && S.superReady ? '<div class="choices"><button class="big" id="super">⭐ Super Bonus: fix my mistakes</button><button class="big alt" id="next">Skip to tic-tac-toe</button></div>'
         : last ? '<button class="big alt" id="next">Play tic-tac-toe</button>' : '<button class="big" id="next">' + (won ? "Next probe" : "Redo probe " + (S.session + 1)) + '</button>');
-    $("#next").onclick = () => { if (last) { S.superReady = false; S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "chess"); } else go("probe"); };
+    $("#next").onclick = () => { if (last) { S.superReady = false; S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "spend"); } else go("probe"); };
     const sb = $("#super"); if (sb) sb.onclick = () => go("super");
     if (r.record && !r.doubled) { confetti(); speak("New record! " + r.right + " right!"); }
     if (r.doubled) { confetti(); speak("Bonus doubled! " + (r.nextGoal ? "Get " + r.nextGoal.x + " right next round to double it again." : "")); }
@@ -428,7 +433,7 @@ function render() {
       '<h2>' + r.right + ' right out of ' + r.done + '</h2>' +
       (r.won ? '<div class="bonus">🎟 +' + RULES.superTickets + ' tickets for fixing your mistakes!</div>' : '<p class="sub">You need ' + RULES.superNeed + ' right for the super bonus. Those problems will come back next time!</p>') +
       bankHTML() + '<button class="big alt" id="next">Play tic-tac-toe</button>';
-    $("#next").onclick = () => { S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "chess"); };
+    $("#next").onclick = () => { S.gamesLeft = S.session_earned || 0; go(S.gamesLeft > 0 ? "ttt" : "spend"); };
     if (r.won) { confetti(); speak("Super bonus! " + RULES.superTickets + " tickets!"); } else speak("Good practice, Cooper. You got " + r.right + " right.");
   } else if (v === "spend") {
     const canVid = S.bank >= RULES.videoCost && S.videoPass;
@@ -504,7 +509,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && S.
 /* ---- Math probe ---- */
 function startProbe() {
   if (S.session >= RULES.probesNeeded) S.session = 0;
-  if (S.session === 0 && !S.sessStarted) { S.session_earned = 0; S.sessBonus = 0; S.sessRights = []; S.sessPass = []; S.sessWrong = []; S.superReady = false; S.sessStarted = true; }
+  if (S.session === 0 && !S.sessStarted) { S.session_earned = 0; S.sessBonus = 0; S.sessRights = []; S.sessPass = []; S.sessWrong = []; S.superReady = false; S.sessStarted = true; S.chessFor = -1; }
   probe = { left: RULES.probeSecs, right: 0, done: 0, cur: newProblem(), typed: "", wrong: [] };
   scr.innerHTML = '<div class="meta"><span id="pnum">Probe ' + (S.session + 1) + ' of ' + RULES.probesNeeded + '</span><span id="score">0 right</span></div>' +
     '<div class="timerbar" aria-hidden="true"><i id="tb" style="width:100%"></i></div>' +
@@ -678,56 +683,101 @@ function tttEnd() {
   $("#tttMsg").textContent = msg; speak(msg);
   S.gamesLeft = Math.max(0, S.gamesLeft - 1); $("#tttLeft").textContent = S.gamesLeft; save();
   $("#tttDone").innerHTML = S.gamesLeft > 0 ? '<button class="big alt" id="again">Play again (' + S.gamesLeft + ' left)</button>' :
-    ((S.bonusSecs >= RULES.tttTradeSecs ? '<button class="big quiet" id="trade">Trade ' + fmtMin(RULES.tttTradeSecs) + ' bonus for one more game</button>' : "") + '<button class="big alt" id="toChess">Next: chess lesson</button>');
+    ((S.bonusSecs >= RULES.tttTradeSecs ? '<button class="big quiet" id="trade">Trade ' + fmtMin(RULES.tttTradeSecs) + ' bonus for one more game</button>' : "") + '<button class="big alt" id="toChess">Done! Spend my tickets</button>');
   const a = $("#again"); if (a) a.onclick = () => startTTT();
   const t2 = $("#trade"); if (t2) t2.onclick = () => { S.bonusSecs -= RULES.tttTradeSecs; S.gamesLeft = 1; save(); startTTT(); };
-  const c = $("#toChess"); if (c) c.onclick = () => go("chess");
+  const c = $("#toChess"); if (c) c.onclick = () => go("spend");
   return true;
 }
 
 /* ---- Chess lesson ---- */
 let lesson = null;
-function startChess() {
-  const idx = S.lessonsDone % LESSONS.length;
-  const L = LESSONS[idx];
-  lesson = { idx, L, misses: 0, solved: false };
-  scr.innerHTML = '<div class="stamp">Chess lesson ' + (idx + 1) + '</div><h2>' + L.title + '</h2>' +
-    '<p class="sub" id="chessSay">' + L.say + '</p>' +
-    '<div class="board" id="board" aria-label="Chess board"></div>' +
-    '<div class="lessonbar" aria-hidden="true">' + LESSONS.map((_, i) => '<i class="' + (i < (S.lessonsDone % LESSONS.length) ? "done" : "") + '"></i>').join("") + '</div>' +
-    '<div class="choices" id="chessDone"><button class="big quiet" id="sayAgain">🔊 Say it again</button></div>';
-  const bd = $("#board");
-  for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
-    const b = document.createElement("button"); const name = sq(f, r);
-    b.className = dark(f, r) ? "d" : "l"; b.dataset.sq = name; b.setAttribute("aria-label", name);
-    let inner = "";
-    if (r === 0) inner += '<span class="co file">' + FILES[f] + '</span>';
-    if (f === 0) inner += '<span class="co rank">' + (r + 1) + '</span>';
-    const p = L.pieces[name];
-    if (p) { const white = "♔♕♖♗♘♙".includes(p); b.classList.add(white ? "white" : "black"); inner += '<span class="pc">' + SOLID[p] + '</span>'; }
-    b.innerHTML = inner;
-    b.onclick = () => chessTap(name); bd.appendChild(b);
+/* ---- Chess: one progressing lesson + two movement drills before each math probe ---- */
+const PIECE_NAMES = { "♔": "king", "♕": "queen", "♖": "rook", "♗": "bishop", "♘": "knight", "♙": "pawn", "♚": "king", "♛": "queen", "♜": "rook", "♝": "bishop", "♞": "knight", "♟": "pawn" };
+const MOVE_WORDS = { king: "steps one square any way", queen: "slides straight or diagonal", rook: "slides in a straight line", bishop: "slides on the diagonal", knight: "jumps in an L", pawn: "walks forward one square" };
+function pieceMoves(piece, f, r) {
+  const name = PIECE_NAMES[piece];
+  if (name === "king") return around(f, r);
+  if (name === "knight") return knight(f, r);
+  if (name === "rook") return [...ray(f,r,1,0), ...ray(f,r,-1,0), ...ray(f,r,0,1), ...ray(f,r,0,-1)];
+  if (name === "bishop") return [...ray(f,r,1,1), ...ray(f,r,-1,-1), ...ray(f,r,1,-1), ...ray(f,r,-1,1)];
+  if (name === "queen") return [...pieceMoves("♖", f, r), ...pieceMoves("♗", f, r)];
+  if (name === "pawn") return r < 7 ? [sq(f, r + 1)] : [];
+  return [];
+}
+function pawnCaptures(f, r) { const out = []; if (r < 7) { if (f > 0) out.push(sq(f - 1, r + 1)); if (f < 7) out.push(sq(f + 1, r + 1)); } return out; }
+const rnd = (n) => Math.floor(Math.random() * n);
+/* A drill: one white piece, highlighted legal squares, sometimes a black piece to capture. */
+function makeDrill() {
+  const pieces = ["♔", "♕", "♖", "♗", "♘", "♙"], piece = pieces[rnd(pieces.length)], name = PIECE_NAMES[piece];
+  const f = 1 + rnd(6), r = name === "pawn" ? 1 + rnd(4) : 1 + rnd(6), from = sq(f, r);
+  const capture = Math.random() < 0.5;
+  let targets = name === "pawn" && capture ? pawnCaptures(f, r) : pieceMoves(piece, f, r);
+  const pos = { [from]: piece };
+  let victim = null, victimSq = null;
+  if (capture && targets.length) {
+    const blacks = ["♟", "♞", "♝", "♜"]; victim = blacks[rnd(blacks.length)]; victimSq = targets[rnd(targets.length)]; pos[victimSq] = victim;
+    // Sliding pieces can't jump: cut the ray past the victim.
+    if (["rook", "bishop", "queen"].includes(name)) { const [vf, vr] = [FILES.indexOf(victimSq[0]), Number(victimSq[1]) - 1]; const df = Math.sign(vf - f), dr = Math.sign(vr - r); targets = ray(f, r, df, dr); const i = targets.indexOf(victimSq); targets = targets.slice(0, i + 1); }
   }
+  if (!targets.length) return makeDrill();
+  const answers = victimSq ? [victimSq] : targets, vname = victim ? PIECE_NAMES[victim] : null;
+  const phrase = victimSq ? cap(name) + " takes " + vname + " on " + victimSq : cap(name) + " to " + (answers.length === 1 ? answers[0] : "any yellow square");
+  const say = victimSq ? "The " + name + " " + MOVE_WORDS[name] + ". " + cap(name) + " takes " + vname + " on " + victimSq + ". Say it out loud, then tap the " + vname + "."
+    : "The " + name + " " + MOVE_WORDS[name] + ". Say: " + name + " " + MOVE_WORDS[name] + ". Then tap a square it can move to.";
+  return { title: victimSq ? cap(name) + " takes " + vname : "Move the " + name, say, pieces: pos, answers, show: targets, phrase, done: "Say it again with me: " + phrase + "!" };
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function boardHTML(pieces, hints) {
+  let h = '<div class="boardwrap"><div class="ranks">' + [8,7,6,5,4,3,2,1].map(n => "<span>" + n + "</span>").join("") + '</div><div class="board" id="board" aria-label="Chess board">';
+  for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
+    const name = sq(f, r), p = pieces[name], white = p && "♔♕♖♗♘♙".includes(p);
+    h += '<button class="' + (dark(f, r) ? "d" : "l") + (p ? (white ? " white" : " black") : "") + (hints && hints.includes(name) ? " pick" : "") + '" data-sq="' + name + '" aria-label="' + name + '">' + (p ? '<span class="pc">' + SOLID[p] + '</span>' : "") + '</button>';
+  }
+  return h + '</div><div class="files">' + FILES.split("").map(c => "<span>" + c + "</span>").join("") + '</div></div>';
+}
+/* Chess block before probe N: step 0 = progressing lesson, steps 1-2 = drills. */
+function startChess() {
+  if (S.chessFor !== S.session) { S.chessFor = S.session; S.chessStep = 0; }
+  const step = S.chessStep || 0;
+  let L, label;
+  if (step === 0) { const idx = S.lessonsDone % LESSONS.length; L = LESSONS[idx]; L.idx = idx; label = "Chess lesson " + (idx + 1); }
+  else { L = makeDrill(); label = "Quick drill " + step + " of 2"; }
+  lesson = { L, step, misses: 0, solved: false };
+  const hints = S.chessHints !== false;
+  scr.innerHTML = '<div class="stamp">♟ ' + label + ' · before math probe ' + (S.session + 1) + '</div><h2>' + L.title + '</h2>' +
+    '<p class="sub" id="chessSay">' + L.say + '</p>' +
+    boardHTML(L.pieces, hints && L.show ? L.show : null) +
+    '<div class="lessonbar" aria-hidden="true">' + [0,1,2].map(i => '<i class="' + (i < step ? "done" : "") + '"></i>').join("") + '</div>' +
+    '<div class="choices" id="chessDone"><div class="row2"><button class="big quiet" id="sayAgain">🔊 Say it again</button>' +
+    (L.show ? '<button class="big quiet" id="hintTog" aria-pressed="' + hints + '">' + (hints ? "💡 Hints on" : "💡 Hints off") + '</button>' : "") + '</div></div>';
+  document.querySelectorAll("#board button").forEach(b => b.onclick = () => chessTap(b.dataset.sq));
   $("#sayAgain").onclick = () => speak(L.say);
+  const ht = $("#hintTog"); if (ht) ht.onclick = () => { S.chessHints = !(S.chessHints !== false); save(); document.querySelectorAll("#board button").forEach(b => { if (!lesson.solved) b.classList.toggle("pick", S.chessHints !== false && L.show.includes(b.dataset.sq)); }); ht.textContent = S.chessHints !== false ? "💡 Hints on" : "💡 Hints off"; ht.setAttribute("aria-pressed", String(S.chessHints !== false)); };
   speak(L.say);
 }
 function chessTap(name) {
   if (lesson.solved) return;
-  const b = document.querySelector('#board [data-sq="' + name + '"]');
-  if (lesson.L.answers.includes(name)) {
-    lesson.solved = true; b.classList.add("ok");
-    lesson.L.answers.forEach(s => document.querySelector('#board [data-sq="' + s + '"]').classList.add("pick"));
-    S.lessonsDone++; S.bank += RULES.chessTickets; S.earned += RULES.chessTickets; save();
-    const line = "You got it! " + lesson.L.done + " That's " + RULES.chessTickets + " tickets! Do you want another chess lesson, or go to your videos?";
-    document.querySelector(".stamp").textContent = "Chess lesson " + (lesson.idx + 1) + " · +" + RULES.chessTickets + " tickets";
+  const b = document.querySelector('#board [data-sq="' + name + '"]'), L = lesson.L;
+  if (L.answers.includes(name)) {
+    lesson.solved = true;
+    document.querySelectorAll("#board .pick").forEach(x => x.classList.remove("pick"));
+    b.classList.add("ok");
+    // Animate the move: piece lands on the tapped square.
+    const from = Object.keys(L.pieces).find(k => "♔♕♖♗♘♙".includes(L.pieces[k]));
+    if (from && from !== name && L.show) { const fb = document.querySelector('#board [data-sq="' + from + '"]'); b.className = b.className.replace(" black", "") + " white"; b.innerHTML = '<span class="pc">' + SOLID[L.pieces[from]] + '</span>'; fb.innerHTML = ""; fb.classList.remove("white"); }
+    let line;
+    if (lesson.step === 0) { S.lessonsDone++; S.bank += RULES.chessTickets; S.earned += RULES.chessTickets; line = "You got it! " + L.done + " That's " + RULES.chessTickets + " tickets!"; document.querySelector(".stamp").textContent += " · +" + RULES.chessTickets + " tickets"; }
+    else { S.drillsDone = (S.drillsDone || 0) + 1; line = "Yes! " + L.done; }
+    S.chessStep = lesson.step + 1; save();
     $("#chessSay").textContent = line; speak(line);
-    $("#chessDone").innerHTML = '<button class="big alt" id="another">Another chess lesson</button><button class="big sky" id="toVideos">Go to videos</button>';
-    $("#another").onclick = () => go("chess");
-    $("#toVideos").onclick = () => go("spend");
+    const last = S.chessStep >= 3;
+    $("#chessDone").innerHTML = last ? '<button class="big" id="nextC">Start math probe ' + (S.session + 1) + '</button>' : '<button class="big alt" id="nextC">Next: quick drill ' + S.chessStep + '</button>';
+    $("#nextC").onclick = () => last ? go("probe") : startChess();
   } else {
     lesson.misses++; b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 600);
-    let line = "Not quite. Try again. " + (lesson.misses >= 2 ? "The right squares are glowing yellow now." : "");
-    if (lesson.misses >= 2) lesson.L.answers.forEach(s => document.querySelector('#board [data-sq="' + s + '"]').classList.add("pick"));
+    const line = "Not quite. " + (L.phrase ? L.phrase + ". " : "") + "Try again." + (lesson.misses >= 2 ? " The right squares are glowing yellow now." : "");
+    if (lesson.misses >= 2) (L.show || L.answers).forEach(s => document.querySelector('#board [data-sq="' + s + '"]').classList.add("pick"));
     $("#chessSay").textContent = line; speak(line);
   }
 }
@@ -798,8 +848,9 @@ $("#picFile").onchange = () => {
   rd.readAsDataURL(file); $("#picFile").value = "";
 };
 /* ---- Confetti ---- */
-function confetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+function confetti(force) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced && !force) return;
   const c = document.createElement("canvas"); c.className = "confetti"; document.body.appendChild(c);
   const ctx = c.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1);
   c.width = innerWidth * dpr; c.height = innerHeight * dpr; ctx.scale(dpr, dpr);
