@@ -206,6 +206,39 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 :root[data-scene="scene_lava"] .zone .hint { color: #ffe8d6; background: rgba(0,0,0,.4); }
 :root[data-scene="scene_space"] .zone::before, :root[data-scene="scene_night"] .zone::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background-image: radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff 1px, transparent 1.5px); background-size: 90px 90px, 140px 140px; background-position: 10px 20px, 50px 70px; opacity: .6; }
+/* Sticker Quest */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
+.chip { display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 4px 12px 4px 4px; font: 600 14px var(--body); cursor: pointer; }
+.chip small { grid-column: 2; font-size: 11px; color: var(--ink-soft); }
+.chip .cb { grid-row: 1 / span 2; }
+.chip.on { border-color: var(--mint); background: color-mix(in srgb, var(--mint) 18%, var(--paper)); }
+.cb { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: #fff; overflow: hidden; }
+.cb img { width: 100%; height: 100%; object-fit: cover; }
+.g-dc .cb, .cb.g-dc { background: #2456a8; } .cb.g-marvel { background: #c62f2f; } .cb.g-milo { background: #e08a1e; } .cb.g-mc { background: #4c9a2a; } .cb.g-odd { background: #8e44ad; } .cb.g-chess { background: #5d4037; } .cb.g-bb { background: #1b2a6b; } .cb.g-story { background: #b7791f; } .cb.g-holiday { background: #b3261e; }
+.guests { width: 100%; } .guests summary { cursor: pointer; color: var(--ink-soft); font-size: 14px; text-align: center; margin-bottom: 8px; }
+.lvls { display: grid; gap: 10px; width: 100%; max-width: 520px; }
+.lvl { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; text-align: left; background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 8px 10px; }
+.lvl small { display: block; color: var(--ink-soft); font-size: 12px; } .lvl .big { min-width: 0; padding: 10px 14px; font-size: 15px; }
+.storybox { background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 14px 18px; max-width: 46ch; font-size: 18px; line-height: 1.5; text-align: left; }
+.storybox p { margin: 0 0 8px; } .storybox p:last-child { margin: 0; }
+.battle { width: 100%; display: grid; gap: 12px; }
+.side { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.fc { width: 118px; background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 8px 6px; display: grid; gap: 3px; justify-items: center; font-size: 13px; position: relative; }
+.fc b { font: 600 13px var(--display); line-height: 1.1; } .fc small { font-size: 11px; color: var(--ink-soft); line-height: 1.1; }
+.fc .fbadge { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; color: #fff; overflow: hidden; background: #6b7280; }
+.fc .fbadge img { width: 100%; height: 100%; object-fit: cover; }
+.fbadge.g-dc { background: #2456a8; } .fbadge.g-marvel { background: #c62f2f; } .fbadge.g-milo { background: #e08a1e; } .fbadge.g-mc { background: #4c9a2a; } .fbadge.g-odd { background: #8e44ad; } .fbadge.g-chess { background: #5d4037; } .fbadge.g-bb { background: #1b2a6b; } .fbadge.g-story { background: #b7791f; } .fbadge.g-holiday { background: #b3261e; } .fbadge.g-foe { background: #374151; }
+.fc.act { border-color: var(--butter); box-shadow: 0 0 0 3px color-mix(in srgb, var(--butter) 45%, transparent); }
+.fc.ko { opacity: .4; filter: grayscale(1); }
+.fc.tap { cursor: pointer; border-color: var(--ticket); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--ticket) 40%, transparent); } }
+.fc.shake { animation: shake .4s; } @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.hpbar { width: 100%; height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.hpbar i { display: block; height: 100%; background: var(--mint); transition: width .3s; }
+.blog { min-height: 48px; font-size: 16px; line-height: 1.4; display: grid; gap: 2px; }
+.actions { display: grid; gap: 8px; justify-items: center; }
+.actions .row2 .big { flex: 1 1 140px; }
+@media (max-width: 520px) { .fc { width: 92px; } .fc .fbadge { width: 40px; height: 40px; font-size: 22px; } }
 .topline { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 10px; flex-wrap: wrap; }
 .topline button { font: 600 15px var(--body); background: transparent; border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; color: var(--ink); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .timerbar i { transition: none; } }
@@ -239,6 +272,7 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
       <button data-go="spend">Spend</button>
       <button data-go="store">Sticker store</button>
       <button data-go="fun">Fun Zone</button>
+      <button data-go="rpg">Sticker Quest</button>
       <button data-go="watching">Watching</button>
       <button data-go="timeup">Time's up</button>
     </div>
@@ -513,6 +547,8 @@ function renderRecords() {
     '<div class="rec"><span>Chess lessons</span><b>' + S.lessonsDone + '</b></div>' +
     '<div class="rec"><span>Chess drills</span><b>' + (S.drillsDone || 0) + '</b></div>' +
     '<div class="rec"><span>Super bonuses</span><b>' + (S.superDone || 0) + '</b></div>' +
+    '<div class="rec"><span>Quest chapters</span><b>' + Math.min(S.storyChapter || 0, 6) + ' / 6</b></div>' +
+    '<div class="rec"><span>Duels won</span><b>' + (S.duelWins || 0) + ' / ' + (S.duelGames || 0) + '</b></div>' +
     '<div class="rec"><span>Tickets ever</span><b>' + S.earned + '</b></div>' +
     '<button class="party" id="party" aria-label="Confetti">🎉 Confetti!</button>';
   $("#party").onclick = (e) => { confetti(true); e.target.classList.remove("boom"); void e.target.offsetWidth; e.target.classList.add("boom"); speak("Hooray, Cooper!"); };
@@ -556,8 +592,8 @@ function render() {
     scr.innerHTML = '<h1>Hi Cooper!</h1>' + bankHTML() + ticketsHTML(S.session) +
       '<p class="sub">' + (S.videoPass ? '✅ Videos are unlocked. ' : '🔒 Do 3 math probes to unlock videos. ') + 'Get ' + RULES.passPct + '% right to earn a ticket. Tickets are for stickers. Math unlocks videos.</p>' +
       '<div class="choices"><button class="big" id="start">' + ((S.chessFor === S.session && (S.chessStep || 0) >= 3) ? "Start math probe " : "Chess, then math probe ") + (Math.min(S.session, RULES.probesNeeded - 1) + 1) + '</button>' +
-      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '<div class="row2"><button class="big quiet" id="tttNow">⭕ Tic-tac-toe</button><button class="big quiet" id="chessNow">♟ Chess</button><button class="big quiet" id="funNow">🎈 Fun Zone</button></div></div>' + scoresHTML();
-    $("#funNow").onclick = () => go("fun"); $("#tttNow").onclick = () => go("ttt"); $("#chessNow").onclick = () => go("chessfree");
+      (S.bank > 0 ? '<button class="big quiet" id="spendNow">Spend my tickets</button>' : "") + '<div class="row2"><button class="big quiet" id="tttNow">⭕ Tic-tac-toe</button><button class="big quiet" id="chessNow">♟ Chess</button><button class="big quiet" id="funNow">🎈 Fun Zone</button><button class="big quiet" id="rpgNow">⚔️ Sticker Quest</button></div></div>' + scoresHTML();
+    $("#funNow").onclick = () => go("fun"); $("#rpgNow").onclick = () => go("rpg"); $("#tttNow").onclick = () => go("ttt"); $("#chessNow").onclick = () => go("chessfree");
     $("#start").onclick = () => go("probe");
     const sp = $("#spendNow"); if (sp) sp.onclick = () => go("spend");
   } else if (v === "result") {
@@ -629,6 +665,7 @@ function render() {
     $("#start").onclick = () => { S.session = 0; go("probe"); };
   } else if (v === "store") renderStore();
   else if (v === "fun") renderFun();
+  else if (v === "rpg") renderRpg();
 }
 
 /* ---- Fun Zone ---- */
@@ -1107,6 +1144,200 @@ function confetti(force) {
 document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
 document.addEventListener("touchmove", e => { if (e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
 (function () { const m = document.querySelector('meta[name="viewport"]'); if (m && !/maximum-scale/.test(m.content)) m.content += ",maximum-scale=1,user-scalable=no"; })();
+
+/* ---- Sticker Quest: turn-based RPG with the stickers as heroes ---- */
+const CLASSES = {
+  hero:   { name: "Hero",     icon: "🗡️", hp: 30, atk: 6, spd: 5, special: { name: "Power Strike", cd: 2, kind: "hit", mult: 1.6 } },
+  speed:  { name: "Speedster",icon: "💨", hp: 24, atk: 5, spd: 8, special: { name: "Double Hit",   cd: 2, kind: "double", mult: 0.9 } },
+  tank:   { name: "Tank",     icon: "🛡️", hp: 40, atk: 4, spd: 3, special: { name: "Shield Wall",  cd: 3, kind: "shield" } },
+  zap:    { name: "Zapper",   icon: "⚡", hp: 22, atk: 4, spd: 6, special: { name: "Zap All",      cd: 3, kind: "all", mult: 1.1 } },
+  heal:   { name: "Healer",   icon: "💚", hp: 28, atk: 4, spd: 5, special: { name: "Big Heal",     cd: 2, kind: "heal", amount: 12 } },
+};
+const CLASS_PICK = { flash: "speed", supergirl: "speed", spidey: "speed", rocket: "speed", echo: "speed", allay: "speed", bee: "speed", peterrabbit: "speed", reindeer: "speed", cknight: "speed", redtornado: "speed", gingerbread: "speed",
+  hulk: "tank", batmobile: "tank", thanos: "tank", groot: "tank", warden: "tank", enderdragon: "tank", creeper: "tank", cking: "tank", crook: "tank", pigs: "tank", trex: "tank", dragon: "tank", hercules: "tank", tinman: "tank",
+  drstrange: "zap", shazam: "zap", greenlantern: "zap", captainmarvel: "zap", tnt: "zap", portal: "zap", cqueen: "zap", cbishop: "zap", blackcanary: "zap", merlin: "zap", unicorn: "zap", theatom: "zap",
+  milo1: "heal", milo2: "heal", toasty: "heal", axolotl: "heal", villager: "heal", santa: "heal", elf: "heal", pooh: "heal", velveteen: "heal", tinytim: "heal", cpawn: "heal", wolf: "heal", batmite: "heal" };
+function classOf(id) { if (CLASS_PICK[id]) return CLASS_PICK[id]; let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0; return ["hero", "speed", "tank", "zap", "heal"][h % 5]; }
+function heroLevel(id) { return (S.rpgLevels && S.rpgLevels[id]) || 1; }
+function levelCost(lv) { return lv * 2; } // cost to go from lv to lv+1
+function isOwned(id) { return (S.owned || []).some(o => o.id === id); }
+function makeFighter(s, lv, side) {
+  const C = CLASSES[classOf(s.id)];
+  const hp = C.hp + (lv - 1) * 4, atk = C.atk + (lv - 1);
+  return { id: s.id, name: s.name, group: s.group, cls: C, lv, hp, max: hp, atk, spd: C.spd, side, cd: 0, shield: 0, def: false, alive: true };
+}
+const FOES = [
+  { id: "blob", name: "Goo Blob", icon: "🟢", cls: "tank" }, { id: "cloud", name: "Grumpy Cloud", icon: "🌩️", cls: "zap" }, { id: "bat", name: "Cave Bat", icon: "🦇", cls: "speed" },
+  { id: "crab", name: "Robo Crab", icon: "🦀", cls: "hero" }, { id: "imp", name: "Pesky Imp", icon: "👹", cls: "speed" }, { id: "mush", name: "Mushroom Grump", icon: "🍄", cls: "heal" },
+  { id: "knight", name: "Shadow Knight", icon: "🌑", cls: "hero" }, { id: "golem", name: "Rock Golem", icon: "🪨", cls: "tank" },
+];
+const BOSSES = [
+  { id: "b1", name: "King Blob", icon: "👑", cls: "tank" }, { id: "b2", name: "Storm Giant", icon: "🌪️", cls: "zap" }, { id: "b3", name: "The Mega Crab", icon: "🦀", cls: "hero" },
+  { id: "b4", name: "Nightmare Knight", icon: "🖤", cls: "hero" }, { id: "b5", name: "Lava Worm", icon: "🪱", cls: "tank" }, { id: "b6", name: "The Sticker Thief", icon: "🎭", cls: "speed" },
+];
+const STORY = [
+  { title: "The Missing Stickers", intro: ["Oh no! Someone took stickers from the Fun Zone.", "Your team follows gooey footprints into the Green Woods."], foes: 2, outro: "The blobs squish away. You find a trail of glitter!" },
+  { title: "The Grumpy Sky", intro: ["Dark clouds grumble over the hills.", "They don't want you to pass. Time to clear the sky!"], foes: 3, outro: "The sun comes out. A bat flies off with a sticker in its claws!" },
+  { title: "The Dark Cave", intro: ["You follow the bat into a cave.", "It is dark. Something clicks and clacks in the shadows."], foes: 3, outro: "You find a pile of stickers! But not all of them." },
+  { title: "The Castle Gate", intro: ["A castle stands on the mountain.", "Shadow Knights guard the gate. Be brave!"], foes: 3, outro: "The gate creaks open. You hear laughing inside." },
+  { title: "The Lava Bridge", intro: ["Inside the castle, a bridge crosses hot lava.", "Golems block the way. Careful, it's hot!"], foes: 4, outro: "You cross the bridge. The thief is just ahead!" },
+  { title: "The Sticker Thief", intro: ["There! The Sticker Thief has a bag of your stickers.", "\"You'll never get them back!\" it laughs. Prove it wrong!"], foes: 4, outro: "You did it! Every sticker is back in the Fun Zone. You're a legend, Cooper!" },
+];
+let rpg = null;
+function partyIds() { if (!Array.isArray(S.party)) S.party = []; S.party = S.party.filter(id => S.store.some(s => s.id === id)); return S.party; }
+function fighterCard(f, tappable) {
+  const pct = Math.max(0, Math.round(100 * f.hp / f.max)), pic = PICS[f.id];
+  return '<div class="fc' + (f.alive ? "" : " ko") + (f.active ? " act" : "") + (tappable ? " tap" : "") + (f.target ? " tgt" : "") + '" data-f="' + f.key + '">' +
+    '<div class="fbadge g-' + (f.group || "foe") + '">' + (pic ? '<img src="' + pic + '" alt="">' : (f.icon || ICONS[f.id] || "❓")) + '</div>' +
+    '<b>' + esc(f.name) + '</b><small>' + f.cls.icon + ' ' + f.cls.name + ' · Lv ' + f.lv + '</small>' +
+    '<div class="hpbar"><i style="width:' + pct + '%"></i></div><small class="hpn">' + Math.max(0, f.hp) + ' / ' + f.max + (f.shield ? " 🛡️" : "") + (f.def ? " 🙅" : "") + '</small></div>';
+}
+/* ---- Hub ---- */
+function renderRpg() {
+  rpg = null;
+  const ch = Math.min(S.storyChapter || 0, STORY.length - 1), done = (S.storyChapter || 0) >= STORY.length;
+  const party = partyIds();
+  const owned = S.store.filter(s => isOwned(s.id)), others = S.store.filter(s => !isOwned(s.id));
+  const chip = s => { const on = party.includes(s.id); return '<button class="chip' + (on ? " on" : "") + '" data-pick="' + s.id + '"><span class="cb g-' + s.group + '">' + (PICS[s.id] ? '<img src="' + PICS[s.id] + '" alt="">' : ICONS[s.id] || "") + '</span>' + esc(s.name) + '<small>' + CLASSES[classOf(s.id)].icon + ' Lv ' + heroLevel(s.id) + '</small></button>'; };
+  scr.innerHTML = '<div class="topline"><button id="back">← Back</button><h2>⚔️ Sticker Quest</h2>' + bankHTML() + '</div>' +
+    '<p class="sub">Pick your party of 4. Tap a hero to add or remove.</p>' +
+    '<div class="chips" id="chips">' + owned.map(chip).join("") + '</div>' +
+    (others.length ? '<details class="guests"><summary>Guest heroes (not yours yet, always level 1)</summary><div class="chips">' + others.map(chip).join("") + '</div></details>' : "") +
+    '<div class="choices" style="max-width:420px">' +
+    '<button class="big" id="story"' + (party.length !== 4 ? " disabled" : "") + '>📖 Story: ' + (done ? "Play again from Chapter 1" : "Chapter " + (ch + 1) + " · " + STORY[ch].title) + '</button>' +
+    '<button class="big sky" id="duel"' + (party.length < 1 ? " disabled" : "") + '>🥊 1 v 1 battle</button>' +
+    '<button class="big alt" id="lvl">⬆️ Level up my heroes</button></div>' +
+    (party.length !== 4 ? '<p class="note">Story needs exactly 4 heroes. You have ' + party.length + '.</p>' : "") +
+    '<div class="lessonbar" aria-hidden="true">' + STORY.map((_, i) => '<i class="' + (i < (S.storyChapter || 0) ? "done" : "") + '"></i>').join("") + '</div>';
+  $("#back").onclick = () => go("home");
+  document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { const id = b.dataset.pick, p = partyIds(); const i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else if (p.length < 4) p.push(id); else { speak("Your party is full. Tap a hero to remove one."); return; } save(); renderRpg(); });
+  $("#story").onclick = () => { if (done) S.storyChapter = 0; startStory(); };
+  $("#duel").onclick = () => renderDuelPick();
+  $("#lvl").onclick = () => renderLevels();
+}
+function renderLevels() {
+  const owned = S.store.filter(s => isOwned(s.id));
+  scr.innerHTML = '<div class="topline"><button id="back">← Back</button><h2>⬆️ Level up</h2>' + bankHTML() + '</div>' +
+    '<p class="sub">Each level adds +4 health and +1 attack. Only your own stickers can level up.</p>' +
+    (owned.length ? '<div class="lvls">' + owned.map(s => { const lv = heroLevel(s.id), C = CLASSES[classOf(s.id)], cost = levelCost(lv), max = lv >= 10;
+      return '<div class="lvl"><span class="cb g-' + s.group + '">' + (PICS[s.id] ? '<img src="' + PICS[s.id] + '" alt="">' : ICONS[s.id] || "") + '</span><div><b>' + esc(s.name) + '</b><small>' + C.icon + ' ' + C.name + ' · Lv ' + lv + ' · ❤️ ' + (C.hp + (lv - 1) * 4) + ' · ⚔️ ' + (C.atk + lv - 1) + '</small></div>' +
+        '<button class="big alt" data-lv="' + s.id + '"' + (max || S.bank < cost ? " disabled" : "") + '>' + (max ? "MAX" : "Lv " + (lv + 1) + " · " + cost + " 🎟") + '</button></div>'; }).join("") + '</div>'
+      : '<p class="note">Buy a sticker first, then you can level it up here.</p>');
+  $("#back").onclick = () => renderRpg();
+  document.querySelectorAll("[data-lv]").forEach(b => b.onclick = () => { const id = b.dataset.lv, lv = heroLevel(id), cost = levelCost(lv); if (S.bank < cost || lv >= 10) return; S.bank -= cost; S.rpgLevels = S.rpgLevels || {}; S.rpgLevels[id] = lv + 1; save(); speak((S.store.find(s => s.id === id) || {}).name + " is level " + (lv + 1) + "!"); confetti(true); renderLevels(); });
+}
+function renderDuelPick() {
+  const party = partyIds(), mine = party.length ? party : [];
+  scr.innerHTML = '<div class="topline"><button id="back">← Back</button><h2>🥊 1 v 1</h2></div>' +
+    '<p class="sub">Your champion: <b id="champName">' + esc((S.store.find(s => s.id === mine[0]) || {}).name || "?") + '</b>. Tap a hero in your party to change. Then pick who to fight.</p>' +
+    '<div class="chips">' + mine.map(id => { const s = S.store.find(x => x.id === id); return '<button class="chip' + (id === (rpg && rpg.champ || mine[0]) ? " on" : "") + '" data-champ="' + id + '"><span class="cb g-' + s.group + '">' + (PICS[id] ? '<img src="' + PICS[id] + '" alt="">' : ICONS[id] || "") + '</span>' + esc(s.name) + '</button>'; }).join("") + '</div>' +
+    '<h2>Fight who?</h2><div class="chips" id="opp">' + S.store.filter(s => s.id !== (rpg && rpg.champ || mine[0])).map(s => '<button class="chip" data-opp="' + s.id + '"><span class="cb g-' + s.group + '">' + (PICS[s.id] ? '<img src="' + PICS[s.id] + '" alt="">' : ICONS[s.id] || "") + '</span>' + esc(s.name) + '<small>' + CLASSES[classOf(s.id)].icon + '</small></button>').join("") + '</div>';
+  rpg = rpg || {}; rpg.champ = rpg.champ || mine[0];
+  $("#back").onclick = () => renderRpg();
+  document.querySelectorAll("[data-champ]").forEach(b => b.onclick = () => { rpg.champ = b.dataset.champ; renderDuelPick(); });
+  document.querySelectorAll("[data-opp]").forEach(b => b.onclick = () => {
+    const me = S.store.find(s => s.id === rpg.champ), op = S.store.find(s => s.id === b.dataset.opp);
+    startBattle([makeFighter(me, heroLevel(me.id), "A")], [makeFighter(op, Math.max(1, heroLevel(me.id)), "B")], { mode: "duel" });
+  });
+}
+/* ---- Story ---- */
+function startStory() {
+  const ch = S.storyChapter || 0, C = STORY[ch];
+  scr.innerHTML = '<div class="stamp">📖 Chapter ' + (ch + 1) + ' of ' + STORY.length + '</div><h2>' + esc(C.title) + '</h2>' +
+    '<div class="storybox" id="storyText"></div><div class="choices"><button class="big" id="goFight">⚔️ To battle!</button></div>';
+  const box = $("#storyText"); box.innerHTML = C.intro.map(l => "<p>" + esc(l) + "</p>").join("");
+  speak(C.title + ". " + C.intro.join(" "));
+  $("#goFight").onclick = () => {
+    const party = partyIds().map(id => S.store.find(s => s.id === id)).filter(Boolean);
+    const heroes = party.map(s => makeFighter(s, isOwned(s.id) ? heroLevel(s.id) : 1, "A"));
+    const avg = Math.max(1, Math.round(heroes.reduce((a, h) => a + h.lv, 0) / heroes.length));
+    const foeLv = Math.max(1, avg + Math.floor(ch / 2) - 1);
+    const foes = [];
+    for (let i = 0; i < C.foes - 1; i++) { const F = FOES[(ch * 2 + i) % FOES.length]; const f = makeFighter({ id: F.id, name: F.name, group: "foe" }, foeLv, "B"); f.icon = F.icon; f.cls = CLASSES[F.cls]; f.max = f.hp = Math.round((f.cls.hp + (foeLv - 1) * 4) * 0.8); f.atk = f.cls.atk + foeLv - 1; f.spd = f.cls.spd; foes.push(f); }
+    const B = BOSSES[ch]; const boss = makeFighter({ id: B.id, name: B.name, group: "foe" }, foeLv + 1, "B"); boss.icon = B.icon; boss.cls = CLASSES[B.cls]; boss.max = boss.hp = Math.round((boss.cls.hp + foeLv * 4) * 1.6); boss.atk = boss.cls.atk + foeLv; boss.spd = boss.cls.spd; boss.boss = true; foes.push(boss);
+    startBattle(heroes, foes, { mode: "story", chapter: ch });
+  };
+}
+/* ---- Battle engine ---- */
+function startBattle(A, B, opts) {
+  rpg = { A, B, opts, log: [], turn: 0, order: [], i: 0, busy: false, target: null, over: false };
+  [...A, ...B].forEach((f, k) => { f.key = f.side + k; });
+  scr.innerHTML = '<div class="battle"><div class="side foes" id="sideB"></div><div class="blog" id="blog"></div><div class="side heroes" id="sideA"></div><div class="actions" id="acts"></div></div>';
+  newRound();
+}
+function newRound() { rpg.turn++; rpg.order = [...rpg.A, ...rpg.B].filter(f => f.alive).sort((a, b) => b.spd - a.spd || (a.side === "A" ? -1 : 1)); rpg.i = 0; [...rpg.A, ...rpg.B].forEach(f => { f.def = false; }); nextTurn(); }
+function nextTurn() {
+  if (rpg.over) return;
+  if (!rpg.A.some(f => f.alive)) return endBattle(false);
+  if (!rpg.B.some(f => f.alive)) return endBattle(true);
+  if (rpg.i >= rpg.order.length) return newRound();
+  const f = rpg.order[rpg.i++]; if (!f.alive) return nextTurn();
+  [...rpg.A, ...rpg.B].forEach(x => { x.active = false; }); f.active = true;
+  if (f.cd > 0) f.cd--;
+  if (f.shield > 0) f.shield--;
+  drawBattle();
+  if (f.side === "A") showActions(f); else { $("#acts").innerHTML = '<p class="note">' + esc(f.name) + ' is thinking…</p>'; setTimeout(() => enemyAct(f), 900); }
+}
+function drawBattle() {
+  $("#sideB").innerHTML = rpg.B.map(f => fighterCard(f, f.alive && rpg.pick)).join("");
+  $("#sideA").innerHTML = rpg.A.map(f => fighterCard(f, false)).join("");
+  $("#blog").innerHTML = rpg.log.slice(-2).map(l => "<div>" + l + "</div>").join("");
+  document.querySelectorAll("#sideB .fc.tap").forEach(el => el.onclick = () => { const f = rpg.B.find(x => x.key === el.dataset.f); if (f && rpg.pick) { const act = rpg.pick; rpg.pick = null; act(f); } });
+}
+function logLine(t, say) { rpg.log.push(t); const b = $("#blog"); if (b) b.innerHTML = rpg.log.slice(-2).map(l => "<div>" + l + "</div>").join(""); if (say) speak(t.replace(/<[^>]+>/g, "")); }
+function showActions(f) {
+  const sp = f.cls.special, ready = f.cd === 0;
+  $("#acts").innerHTML = '<p class="note"><b>' + esc(f.name) + "'s</b> turn. " + (sp.kind === "heal" || sp.kind === "shield" || sp.kind === "all" ? "" : "Tap an enemy to aim, or just pick an action.") + '</p><div class="row2">' +
+    '<button class="big" id="aAtk">⚔️ Attack</button>' +
+    '<button class="big sky" id="aSp"' + (ready ? "" : " disabled") + '>' + sp.name + (ready ? "" : " (" + f.cd + ")") + '</button>' +
+    '<button class="big quiet" id="aDef">🙅 Defend</button></div>';
+  const pickTarget = (fn) => { const alive = rpg.B.filter(x => x.alive); if (alive.length === 1) return fn(alive[0]); rpg.pick = fn; drawBattle(); $("#acts").insertAdjacentHTML("afterbegin", '<p class="note">👆 Tap the enemy to hit!</p>'); };
+  $("#aAtk").onclick = () => pickTarget(t => { hit(f, t, 1); after(); });
+  $("#aDef").onclick = () => { f.def = true; logLine(esc(f.name) + " defends! 🙅"); after(); };
+  $("#aSp").onclick = () => {
+    if (!ready) return; f.cd = sp.cd + 1;
+    if (sp.kind === "hit") pickTarget(t => { hit(f, t, sp.mult, sp.name); after(); });
+    else if (sp.kind === "double") pickTarget(t => { hit(f, t, sp.mult, sp.name); if (t.alive) hit(f, t, sp.mult); after(); });
+    else if (sp.kind === "all") { rpg.B.filter(x => x.alive).forEach(t => hit(f, t, sp.mult, sp.name)); after(); }
+    else if (sp.kind === "shield") { rpg.A.forEach(x => { if (x.alive) x.shield = 2; }); logLine(esc(f.name) + " raises a Shield Wall! 🛡️ Half damage this round.", true); after(); }
+    else if (sp.kind === "heal") { const low = rpg.A.filter(x => x.alive).sort((a, b) => (a.hp / a.max) - (b.hp / b.max))[0]; const h = Math.min(sp.amount + f.lv, low.max - low.hp); low.hp += h; logLine(esc(f.name) + " heals " + esc(low.name) + " for " + h + "! 💚", true); after(); }
+  };
+  function after() { $("#acts").innerHTML = ""; drawBattle(); setTimeout(nextTurn, 700); }
+}
+function hit(att, t, mult, label) {
+  let dmg = Math.max(1, Math.round(att.atk * mult * (0.85 + Math.random() * 0.3)));
+  const crit = Math.random() < 0.1; if (crit) dmg = Math.round(dmg * 1.5);
+  if (t.def) dmg = Math.ceil(dmg / 2); if (t.shield) dmg = Math.ceil(dmg / 2);
+  t.hp -= dmg; if (t.hp <= 0) { t.hp = 0; t.alive = false; }
+  logLine(esc(att.name) + (label ? " uses <b>" + esc(label) + "</b> on " : " hits ") + esc(t.name) + " for <b>" + dmg + "</b>" + (crit ? " 💥 CRITICAL!" : "!") + (t.alive ? "" : " " + esc(t.name) + " is out!"), label || crit || !t.alive);
+  const el = document.querySelector('.fc[data-f="' + t.key + '"]'); if (el) { el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 500); }
+}
+function enemyAct(f) {
+  const heroes = rpg.A.filter(x => x.alive); if (!heroes.length) return nextTurn();
+  const sp = f.cls.special, weak = [...heroes].sort((a, b) => a.hp - b.hp)[0], t = Math.random() < 0.6 ? weak : heroes[rnd(heroes.length)];
+  if (f.cd === 0 && Math.random() < 0.7 && sp.kind !== "shield") {
+    f.cd = sp.cd + 1;
+    if (sp.kind === "hit") hit(f, t, sp.mult, sp.name); else if (sp.kind === "double") { hit(f, t, sp.mult, sp.name); if (t.alive) hit(f, t, sp.mult); }
+    else if (sp.kind === "all") heroes.forEach(h => hit(f, h, sp.mult, sp.name));
+    else if (sp.kind === "heal") { const ally = rpg.B.filter(x => x.alive).sort((a, b) => (a.hp / a.max) - (b.hp / b.max))[0]; if (ally.hp < ally.max) { const h = Math.min(sp.amount, ally.max - ally.hp); ally.hp += h; logLine(esc(f.name) + " heals " + esc(ally.name) + " for " + h + "."); } else hit(f, t, 1); }
+  } else hit(f, t, 1);
+  drawBattle(); setTimeout(nextTurn, 800);
+}
+function endBattle(won) {
+  rpg.over = true; drawBattle();
+  const o = rpg.opts; let msg, extra = "";
+  if (o.mode === "story") {
+    const C = STORY[o.chapter];
+    if (won) { const first = (S.storyChapter || 0) === o.chapter; S.storyChapter = o.chapter + 1; if (first) { S.bank += 1; S.earned += 1; extra = " +1 ticket for a new chapter!"; } S.questWins = (S.questWins || 0) + 1; save(); msg = "Chapter " + (o.chapter + 1) + " complete! " + C.outro; confetti(true); }
+    else msg = "Your team needs a rest. Try again, or level up your heroes!";
+  } else { if (won) { S.duelWins = (S.duelWins || 0) + 1; confetti(); } S.duelGames = (S.duelGames || 0) + 1; save(); msg = won ? rpg.A[0].name + " wins the duel! 🏆" : rpg.B[0].name + " wins this time. Rematch?"; }
+  $("#acts").innerHTML = '<div class="storybox"><p>' + esc(msg) + esc(extra) + '</p></div><div class="row2">' +
+    (o.mode === "story" ? (won && S.storyChapter < STORY.length ? '<button class="big" id="nextCh">Next chapter</button>' : '<button class="big" id="nextCh">' + (won ? "Back to quest" : "Try again") + '</button>') : '<button class="big" id="nextCh">' + (won ? "Fight again" : "Rematch") + '</button>') +
+    '<button class="big quiet" id="toHub">Quest menu</button></div>';
+  speak(msg + extra);
+  $("#toHub").onclick = () => renderRpg();
+  $("#nextCh").onclick = () => { if (o.mode === "story") { if (won && S.storyChapter >= STORY.length) renderRpg(); else startStory(); } else renderDuelPick(); };
+}
 
 /* ---- Parent PIN lock ---- */
 let pinTyped = "";

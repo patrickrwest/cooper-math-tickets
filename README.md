@@ -30,6 +30,14 @@ A **Level ups** tab in the store sells things that aren't physical stickers, so 
 
 The **Storybook** and **Holiday** packs use characters in the public domain (Winnie-the-Pooh's 1926 book version, Peter Rabbit, Alice, Pinocchio, Peter Pan, Robin Hood, the Oz four, Santa, the Nutcracker, a plain snowman, and so on). Trademarked holiday characters like Frosty and Rudolph are deliberately not included.
 
+## Sticker Quest (turn-based RPG)
+
+Free play from the home screen. Every sticker is a hero of one of five balanced classes: Hero (Power Strike), Speedster (Double Hit, fast), Tank (Shield Wall, lots of HP), Zapper (Zap All), Healer (Big Heal). Each turn a hero can Attack, use its special (with a cooldown) or Defend; enemies tap to aim. Level 1 stats are balanced across classes (roughly HP × attack × speed), and 10% crits keep it lively.
+
+- **Story:** six chapters ("The Missing Stickers" through "The Sticker Thief"), party of exactly four, each with a short read-aloud intro, a battle against 2–4 foes plus a boss, and an outro. Progress is saved; first clear of a chapter pays 1 ticket. Enemies scale with the party's average level and the chapter.
+- **1 v 1:** his champion against any sticker in the store, computer-controlled at the same level.
+- **Level up:** tickets raise an owned hero's level (level 2 costs 2, level 3 costs 4 … cap 10), each level +4 HP and +1 attack. Guest heroes (stickers he doesn't own) can fight but stay level 1.
+
 ## Fun Zone
 
 A free-play area with no time limit: the stickers Cooper owns float around, bump into each other with little effects, and he can drag, fling and tap them. Each sticker has short in-character lines shown in a speech bubble Cooper can read: a tap spins it and says its line out loud, stickers chatter on their own every few seconds, and a hard bump makes one of them speak. A Batman: The Brave and the Bold pack (Batman, Blue Beetle, Green Arrow, Plastic Man, Booster Gold, Red Tornado, Black Canary, Bat-Mite, The Atom, Aquaman) is in the store. If he owns fewer than four, a few store stickers visit, faded, as a nudge to earn more. A Chess sticker pack (king, queen, rook, bishop, knight, pawn, whole set) is in the store too.
