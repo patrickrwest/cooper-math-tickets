@@ -141,8 +141,8 @@ button:focus-visible { outline: 3px solid var(--butter); outline-offset: 3px; }
 .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; width: 100%; }
 .sticker { border: 2px solid var(--line); border-radius: 18px; padding: 12px 10px; display: grid; gap: 6px; justify-items: center; background: var(--paper); cursor: pointer; color: var(--ink); font-family: var(--body); }
 .sticker:disabled { opacity: .5; cursor: not-allowed; }
-.sticker .badge { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font: 700 26px var(--display); color: #fff; }
-.sticker.t1 .badge { width: 60px; height: 60px; } .sticker.t3 .badge { width: 84px; height: 84px; font-size: 32px; }
+.sticker .badge { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; font: 700 34px/1 var(--display); color: #fff; }
+.sticker.t1 .badge { width: 60px; height: 60px; font-size: 28px; } .sticker.t3 .badge { width: 84px; height: 84px; font-size: 42px; }
 .sticker b { font: 600 15px var(--display); }
 .sticker .cost { font: 700 14px var(--display); color: var(--ticket); }
 .sticker .grp { font-size: 12px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
@@ -264,6 +264,7 @@ const DEFAULT_STORE = [
   { id: "pick", name: "Diamond Pickaxe", group: "mc", tier: 1, cost: 3 },
   { id: "ender", name: "Enderman", group: "mc", tier: 2, cost: 5 },
 ];
+const ICONS = {"flash": "⚡", "batman": "🦇", "superman": "🦸", "ww": "⭐", "ironman": "🤖", "spidey": "🕷️", "hulk": "💪", "cap": "🛡️", "milo1": "🎬", "milo2": "🎈", "creeper": "💥", "steve": "🧱", "pick": "⛏️", "ender": "👾"};
 const GROUPS = { dc: "DC", marvel: "Marvel", milo: "Milo", mc: "Minecraft" };
 
 /* ---- Chess lessons (first-grade level, one tap each) ---- */
@@ -797,7 +798,7 @@ function renderStore() {
   items.forEach(s => {
     const b = document.createElement("button"); b.className = "sticker t" + s.tier + " g-" + s.group; b.disabled = S.bank < s.cost;
     const pic = PICS[s.id];
-    b.innerHTML = (pic ? '<img class="pic" src="' + pic + '" alt="">' : '<div class="badge">' + esc(s.name[0]) + '</div>') + '<b>' + esc(s.name) + '</b><span class="grp">' + GROUPS[s.group] + '</span><span class="cost">' + s.cost + ' tickets</span>';
+    b.innerHTML = (pic ? '<img class="pic" src="' + pic + '" alt="">' : '<div class="badge">' + (ICONS[s.id] || esc(s.name[0])) + '</div>') + '<b>' + esc(s.name) + '</b><span class="grp">' + GROUPS[s.group] + '</span><span class="cost">' + s.cost + ' tickets</span>';
     b.onclick = () => buy(s); shelf.appendChild(b);
   });
 }
@@ -818,7 +819,7 @@ function parentPanel() {
   const pending = S.owned.filter(o => !o.given);
   $("#claims").innerHTML = pending.length ? pending.map((o, i) => '<div class="row"><span>' + esc(o.name) + '</span><button data-give="' + S.owned.indexOf(o) + '">Given</button></div>').join("") : "<p>None waiting.</p>";
   document.querySelectorAll("#claims [data-give]").forEach(b => b.onclick = () => { S.owned[Number(b.dataset.give)].given = true; save(); if (S.view === "store") renderStore(); });
-  $("#priceTable").innerHTML = S.store.map((s, i) => '<tr><td>' + (PICS[s.id] ? '<img class="thumb" src="' + PICS[s.id] + '" alt=""> ' : "") + esc(s.name) + ' <small>(' + GROUPS[s.group] + ')</small></td><td><input type="number" min="1" value="' + s.cost + '" data-cost="' + i + '" aria-label="Cost for ' + esc(s.name) + '"> <button data-pic="' + s.id + '">' + (PICS[s.id] ? "Change picture" : "Add picture") + '</button> <button data-del="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button></td></tr>').join("");
+  $("#priceTable").innerHTML = S.store.map((s, i) => '<tr><td>' + (PICS[s.id] ? '<img class="thumb" src="' + PICS[s.id] + '" alt=""> ' : (ICONS[s.id] || "") + " ") + esc(s.name) + ' <small>(' + GROUPS[s.group] + ')</small></td><td><input type="number" min="1" value="' + s.cost + '" data-cost="' + i + '" aria-label="Cost for ' + esc(s.name) + '"> <button data-pic="' + s.id + '">' + (PICS[s.id] ? "Change picture" : "Add picture") + '</button> <button data-del="' + i + '" aria-label="Remove ' + esc(s.name) + '">✕</button></td></tr>').join("");
   document.querySelectorAll("#priceTable [data-pic]").forEach(b => b.onclick = () => { $("#picFor").value = b.dataset.pic; $("#picFile").click(); });
   document.querySelectorAll("#priceTable [data-cost]").forEach(inp => inp.onchange = () => { const s = S.store[Number(inp.dataset.cost)]; s.cost = Math.max(1, Number(inp.value) || 1); s.tier = s.cost >= 8 ? 3 : s.cost >= 5 ? 2 : 1; save(); if (S.view === "store") renderStore(); });
   document.querySelectorAll("#priceTable [data-del]").forEach(b => b.onclick = () => { S.store.splice(Number(b.dataset.del), 1); save(); if (S.view === "store") renderStore(); });
